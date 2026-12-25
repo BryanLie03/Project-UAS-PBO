@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="tirai" stylesheets="@../css/toko.css">
+    <VBox styleClass="kartu" maxWidth="550" maxHeight="-Infinity" spacing="16">
+        <Label fx:id="judul" text="Konfirmasi" styleClass="subjudul"/>
+        <Label fx:id="subjek" styleClass="tebal" wrapText="true"/>
+        <ScrollPane styleClass="gulir-dialog" fitToWidth="true" maxHeight="126">
+            <content>
+                <Label fx:id="rincian" styleClass="sekunder" wrapText="true" minWidth="0"/>
+            </content>
+        </ScrollPane>
+        <Label fx:id="pesan" styleClass="sekunder" wrapText="true"/>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="tombol_kembali" text="Kembali"/>
+            <Button fx:id="setuju" text="Setuju" styleClass="bahaya"/>
+        </HBox>
+    </VBox>
+</StackPane>

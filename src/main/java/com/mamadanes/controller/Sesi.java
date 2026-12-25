@@ -10,6 +10,7 @@ public interface Sesi {
     TokoDAO db();
     void tampil(Layar l);
     void pesan(String judul,String isi);
+    void konfirmasi(String layar,String subjek,String deskripsi,Runnable aksi);
     void keluar();
     void muat(Runnable sesudah,boolean tersimpan);
 }

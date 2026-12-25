@@ -25,7 +25,7 @@ public final class App extends Application implements Sesi {
     private final StackPane layar = new StackPane();
     private final StackPane tunggu = new StackPane(new ProgressIndicator());
     private Stage stage;
-    private Layar aktif;
+    private Layar aktif, dialog;
     private boolean sibuk, selesai;
     private Pengguna akun;
     private Isi data;
@@ -53,6 +53,8 @@ public final class App extends Application implements Sesi {
             if (e.getCode() == KeyCode.F11) {
                 stage.setFullScreen(!stage.isFullScreen());
                 e.consume();
+            } else if (e.getCode() == KeyCode.ESCAPE && dialog != null && !sibuk) {
+                tutupDialog();
             }
         });
         stage.setTitle("Mama Danes • Toko sembako");
@@ -65,7 +67,7 @@ public final class App extends Application implements Sesi {
             if (sibuk) { e.consume(); return; }
             if (akun != null) {
                 e.consume();
-                keluar();
+                if (dialog == null) keluar();
             }
         });
         stage.show();
@@ -110,6 +112,7 @@ public final class App extends Application implements Sesi {
     public TokoDAO db() { return db; }
     public void tampil(Layar l) {
         aktif = l;
+        dialog = null;
         kanvas.getChildren().setAll(l.root);
         layar.requestFocus();
     }
@@ -125,8 +128,40 @@ public final class App extends Application implements Sesi {
         a.showAndWait();
     }
 
+    private void tutupDialog() {
+        if (dialog != null) kanvas.getChildren().remove(dialog.root);
+        dialog = null;
+        aktif.root.setDisable(false);
+        layar.requestFocus();
+    }
+
+    public void konfirmasi(String nama, String subjek, String deskripsi, Runnable aksi) {
+        if (sibuk || dialog != null) return;
+        Layar d = new Layar("konfirmasi");
+        String judul, tombol, catatan;
+        switch (nama) {
+            case "keluar" -> {
+                judul = "Keluar dari akun?";
+                tombol = "Keluar";
+                catatan = "Draf yang belum disimpan akan hilang. Anda perlu masuk kembali untuk mengakses aplikasi.";
+            }
+            default -> throw new IllegalArgumentException("Pilihan konfirmasi tidak dikenal.");
+        }
+        d.tulis("judul", judul);
+        d.tulis("subjek", subjek);
+        d.tulis("rincian", deskripsi);
+        d.tulis("pesan", catatan);
+        d.tulis("setuju", tombol);
+        d.klik("tombol_kembali", this::tutupDialog);
+        d.klik("setuju", () -> { tutupDialog(); aksi.run(); });
+        dialog = d;
+        aktif.root.setDisable(true);
+        kanvas.getChildren().add(d.root);
+        d.tombol("tombol_kembali").requestFocus();
+    }
+
     public void keluar() {
-        login();
+        konfirmasi("keluar", "Akun pemilik usaha", "Nama pengguna: "+akun.getUsername(), this::login);
     }
 
     private void kesalahan(Throwable e) {
