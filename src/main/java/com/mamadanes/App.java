@@ -1,52 +1,77 @@
 package com.mamadanes;
 
-import com.mamadanes.database.KoneksiDatabase;
+import com.mamadanes.controller.*;
 import com.mamadanes.database.TokoDAO;
+import com.mamadanes.database.KoneksiDatabase;
+import com.mamadanes.model.Pengguna;
+import java.io.InputStream;
 import java.sql.SQLException;
+import java.util.concurrent.*;
+import java.util.function.*;
 import javafx.application.*;
-import javafx.scene.Scene;
+import javafx.geometry.Rectangle2D;
+import javafx.scene.*;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
-import javafx.stage.Stage;
+import javafx.scene.text.Font;
+import javafx.stage.*;
 
 public final class App extends Application {
+    private final TokoDAO db = new TokoDAO();
+    private final ExecutorService pekerja = Executors.newSingleThreadExecutor();
+    private final StackPane kanvas = new StackPane();
+    private final StackPane layar = new StackPane();
+    private final StackPane tunggu = new StackPane(new ProgressIndicator());
     private Stage stage;
-    private final Button hubungkan = new Button("Hubungkan ke MySQL");
-    private final Label status = new Label("Mama Danes");
+    private Layar aktif;
+    private boolean sibuk, selesai;
+    private Pengguna akun;
+    private int gagal;
+    private long bukaLagi;
 
     public static void main(String[] args) { launch(args); }
-
     @Override
-    public void start(Stage primary) {
+    public void start(Stage primary) throws Exception {
         stage = primary;
-        VBox isi = new VBox(20, status, hubungkan);
-        isi.setAlignment(javafx.geometry.Pos.CENTER);
-        isi.setStyle("-fx-font-size: 18px; -fx-background-color: #f5f7f4;");
-        stage.setTitle("Mama Danes • Koneksi lokal");
-        stage.setScene(new Scene(isi, 960, 640));
-        hubungkan.setOnAction(e -> konfigurasi());
-        stage.show();
-        if (System.getenv("MAMA_DB_USER") == null || System.getenv("MAMA_DB_USER").isBlank())
-            Platform.runLater(this::konfigurasi);
-        else periksa();
-    }
+        for (String nama : new String[]{"Regular", "Bold"}) {
+            try (InputStream in = getClass().getResourceAsStream("fonts/Inter-"+nama + ".ttf")) {
+                if (in != null) Font.loadFont(in, 18);
+            }
+        }
+        layar.setStyle("-fx-background-color: #f5f7f4;");
+        tunggu.setStyle("-fx-background-color: rgba(246,249,247,0.78);");
+        tunggu.setVisible(false);
+        layar.getChildren().addAll(kanvas, tunggu);
 
-    private void periksa() {
-        hubungkan.setDisable(true);
-        status.setText("Memeriksa database…");
-        Thread pekerja = new Thread(() -> {
-            try {
-                boolean kosong = new TokoDAO().belumAdaPemilik();
-                Platform.runLater(() -> status.setText("MySQL terhubung • 6 tabel tersedia • " +
-                        (kosong ? "Belum ada akun" : "Akun tersedia")));
-            } catch (SQLException | IllegalStateException e) {
-                Platform.runLater(() -> status.setText("Periksa akun MySQL, port dan enam tabel mama_danes."));
-            } finally {
-                Platform.runLater(() -> hubungkan.setDisable(false));
+        Rectangle2D area = Screen.getPrimary().getVisualBounds();
+        Scene scene = new Scene(layar, Math.min(1350, area.getWidth() * 0.92),
+                Math.min(880, area.getHeight() * 0.90));
+        scene.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.F11) {
+                stage.setFullScreen(!stage.isFullScreen());
+                e.consume();
             }
         });
-        pekerja.setDaemon(true);
-        pekerja.start();
+        stage.setTitle("Mama Danes • Toko sembako");
+        stage.setScene(scene);
+        stage.setMinWidth(Math.min(760, area.getWidth() * 0.95));
+        stage.setMinHeight(Math.min(560, area.getHeight() * 0.89));
+        stage.setMaximized(true);
+        stage.setFullScreenExitHint("Tekan Esc atau F11 untuk kembali ke jendela biasa.");
+        stage.setOnCloseRequest(e -> {
+            if (sibuk) { e.consume(); return; }
+            if (akun != null) {
+                e.consume();
+                keluar();
+            }
+        });
+        stage.show();
+        if (System.getenv("MAMA_DB_USER") == null || System.getenv("MAMA_DB_USER").isBlank()) {
+            Platform.runLater(this::konfigurasi);
+        } else {
+            login();
+        }
     }
 
     private void konfigurasi() {
@@ -60,7 +85,7 @@ public final class App extends Application {
         TextField port = new TextField(System.getenv().getOrDefault("MAMA_DB_PORT", "3306"));
         VBox v = new VBox(9, new Label("Pengguna MySQL lokal"), pengguna, new Label("Kata sandi MySQL"),
                 kunci, new Label("Port di localhost"), port, new Label("Informasi ini hanya dipakai selama aplikasi terbuka."));
-        v.setStyle("-fx-padding:14; -fx-font-size:16px; ");
+        v.setStyle("-fx-padding:14; -fx-font-size:16px; -fx-font-family:Inter;");
         d.getDialogPane().setContent(v);
         while (true) {
             if (d.showAndWait().orElse(ButtonType.CANCEL) != lanjut) { stage.close(); Platform.exit(); return; }
@@ -68,7 +93,20 @@ public final class App extends Application {
             catch (IllegalArgumentException e) { pesan("Periksa isian", e.getMessage()); }
         }
         kunci.clear();
-        periksa();
+        login();
+    }
+
+    @Override
+    public void stop() {
+        selesai = true;
+        if (akun != null) akun.logout();
+        pekerja.shutdown();
+    }
+
+    public void tampil(Layar l) {
+        aktif = l;
+        kanvas.getChildren().setAll(l.root);
+        layar.requestFocus();
     }
 
     public void pesan(String judul, String isi) {
@@ -77,8 +115,131 @@ public final class App extends Application {
         a.setHeaderText(judul);
         Label teks = new Label(isi);
         teks.setWrapText(true); teks.setMaxWidth(460);
-        teks.setStyle(" -fx-font-size:16px;");
+        teks.setStyle("-fx-font-family:Inter; -fx-font-size:16px;");
         a.getDialogPane().setContent(teks);
         a.showAndWait();
+    }
+
+    private void keluar() {
+        login();
+    }
+
+    private void kesalahan(Throwable e) {
+        String isi = "Operasi tidak dapat diselesaikan. Periksa kembali data dan koneksi.";
+        if (e instanceof SQLException q) {
+            isi = switch (q.getErrorCode()) {
+                case 1045, 1044, 1142 -> "Periksa nama, sandi, dan izin akun MySQL di Laragon.";
+                case 1049, 1146, 1054 -> "Periksa database mama_danes dan struktur enam tabel di database/schema.sql.";
+                case 1062 -> "Kode atau akun telah digunakan. Gunakan nilai yang berbeda.";
+                case 1205, 1213 -> "Data sedang digunakan. Muat ulang daftar sebelum mengulang.";
+                default -> "Periksa MySQL Laragon, port, dan koneksi. Periksa riwayat sebelum mengulang. Kode MySQL "+q.getErrorCode() + ".";
+            };
+        } else if (e instanceof ArithmeticException) isi = "Jumlah melebihi batas penyimpanan stok.";
+        else if (e instanceof IllegalArgumentException || e instanceof IllegalStateException) isi = e.getMessage();
+        if (akun != null && !akun.isLoginAktif()) login();
+        pesan("Periksa kembali", isi);
+        if (akun == null && e instanceof SQLException) {
+            Platform.runLater(this::konfigurasi);
+        }
+    }
+    private <T> void proses(Callable<T> tugas, Consumer<T> lanjut) {
+        if (sibuk) return;
+        sibuk = true;
+        tunggu.setVisible(true);
+        kanvas.setDisable(true);
+        pekerja.submit(() -> {
+            try {
+                T hasil = tugas.call();
+                Platform.runLater(() -> {
+                    if (selesai) return;
+                    siap();
+                    try { lanjut.accept(hasil); }
+                    catch (RuntimeException ex) { kesalahan(ex); }
+                });
+            } catch (Exception ex) { Platform.runLater(() -> {
+                if (!selesai) { siap(); kesalahan(ex); }
+            }); }
+        });
+    }
+
+    private void siap() {
+        sibuk = false;
+        tunggu.setVisible(false);
+        kanvas.setDisable(false);
+    }
+
+    private void login() {
+        if (akun != null) akun.logout();
+        akun = null;
+        Layar l = new Layar("login");
+        tampil(l);
+        TextField user = l.isian("namaPengguna");
+        TextField sandi = l.isian("kataSandi");
+        ToggleButton mata = l.komponen("lihatSandi", ToggleButton.class);
+        TextField jelas = l.isian("terlihat");
+        mata.selectedProperty().addListener((obs, a, b) -> {
+            TextField asal = b ? sandi : jelas, tujuan = b ? jelas : sandi;
+            tujuan.setText(asal.getText()); asal.clear(); asal.setVisible(false);
+            tujuan.setVisible(true); tujuan.requestFocus(); tujuan.end();
+            mata.setAccessibleText(b ? "Sembunyikan kata sandi" : "Tampilkan kata sandi");
+        });
+        l.klik("tombolMasuk", () -> {
+            if (sibuk) return;
+            String nama = user.getText().strip(), kata = (mata.isSelected() ? jelas : sandi).getText();
+            if (nama.isBlank() || kata.isBlank()) { l.tulis("catatan", "Lengkapi nama pengguna dan kata sandi."); return; }
+            long sisa = bukaLagi-System.nanoTime();
+            if (bukaLagi != 0 && sisa>0) { l.tulis("catatan", "Tunggu "+(sisa/1_000_000_000L + 1) + " detik untuk mencoba lagi.");return; }
+            sandi.clear(); jelas.clear(); mata.setSelected(false);
+            proses(() -> {
+                return db.masuk(nama, kata);
+            }, hasil -> {
+                if (hasil == null) {
+                    gagal++;
+                    if (gagal >= 5) bukaLagi = System.nanoTime() + 30_000_000_000L;
+                    l.tulis("catatan", gagal >= 5 ? "Terlalu banyak percobaan. Tunggu 30 detik." : "Nama pengguna atau kata sandi salah.");
+                    sandi.requestFocus(); return;
+                }
+                gagal = 0; bukaLagi = 0;
+                akun = hasil;
+                Button kembali = new Button("Keluar");
+                kembali.setOnAction(event -> keluar());
+                VBox isi = new VBox(18, new Label("Masuk sebagai " + akun.getUsername()), kembali);
+                isi.setAlignment(javafx.geometry.Pos.CENTER);
+                isi.setStyle("-fx-font-family: Inter; -fx-font-size: 20px;");
+                kanvas.getChildren().setAll(isi);
+            });
+        });
+        user.setOnAction(e -> (mata.isSelected() ? jelas : sandi).requestFocus());
+        proses(db::belumAdaPemilik, kosong -> {
+            if (kosong) akunAwal(l); else user.requestFocus();
+        });
+    }
+
+    private void akunAwal(Layar l) {
+        l.tulis("catatan", "Belum ada akun. Tekan Masuk untuk membuat akun pemilik.");
+        l.klik("tombolMasuk", () -> proses(db::belumAdaPemilik, belum -> {
+            if (belum) akunAwal(l); else login();
+        }));
+        Dialog<ButtonType> d = new Dialog<>();
+        d.initOwner(stage); d.setTitle("Mama Danes • Penggunaan pertama");
+        d.setHeaderText("Buat akun pemilik toko di database yang masih kosong");
+        ButtonType buat = new ButtonType("Buat akun", ButtonBar.ButtonData.OK_DONE);
+        d.getDialogPane().getButtonTypes().addAll(buat, ButtonType.CANCEL);
+        TextField nama = new TextField();
+        PasswordField kata = new PasswordField(), ulang = new PasswordField();
+        VBox isi = new VBox(9, new Label("Nama pengguna"), nama, new Label("Kata sandi pemilik (15–256 karakter)"),
+            kata, new Label("Ulangi kata sandi"), ulang, new Label("Gunakan sandi tersendiri untuk aplikasi ini."));
+        isi.setStyle("-fx-font-family:Inter; -fx-font-size:16px; -fx-padding:12;");
+        d.getDialogPane().setContent(isi);
+        if (d.showAndWait().orElse(ButtonType.CANCEL) != buat) return;
+        String u = nama.getText().strip(), p = kata.getText();
+        boolean cocok = p.equals(ulang.getText());
+        kata.clear();ulang.clear();
+        if (!cocok) {pesan("Kata sandi tidak sama", "Tekan Masuk untuk mencoba lagi.");return;}
+        proses(() -> {db.buatPemilik(u, p);return u;}, namaBaru -> {
+            login();
+            aktif.tulis("namaPengguna", namaBaru);
+            aktif.tulis("catatan", "Akun sudah dibuat. Masukkan kata sandi pemilik.");
+        });
     }
 }

@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="toko" prefWidth="1366" prefHeight="800" stylesheets="@../css/toko.css">
+    <ScrollPane fitToHeight="true" fitToWidth="true" styleClass="gulir">
+        <content>
+            <HBox minWidth="0" minHeight="-Infinity">
+                <VBox fx:id="panelToko" prefWidth="490" minWidth="0" styleClass="panel-login" spacing="21" HBox.hgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label styleClass="avatar">
+                            <graphic>
+                                <SVGPath content="M15 21V16C15 15.44772 14.55228 15 14 15H10C9.44772 15 9 15.44772 9 16V21M17.774 10.31C17.3409 9.89539 16.6581 9.89539 16.225 10.31C15.25912 11.23127 13.73988 11.23127 12.774 10.31C12.34103 9.89603 11.65897 9.89603 11.226 10.31C10.25999 11.23191 8.74001 11.23191 7.774 10.31C7.3409 9.89539 6.6581 9.89539 6.225 10.31C5.2944 11.19803 3.84183 11.23497 2.86731 10.39538C1.89278 9.55579 1.71441 8.11373 2.455 7.062L5.344 2.878C5.7162 2.32878 6.33654 1.99988 7 2L17 2C17.66146 1.99975 18.28027 2.32656 18.653 2.873L21.548 7.065C22.28879 8.11761 22.10928 9.56066 21.13317 10.39969C20.15706 11.23872 18.70342 11.19947 17.774 10.309M4 10.95V19C4 20.10457 4.89543 21 6 21H18C19.10457 21 20 20.10457 20 19V10.95" fill="TRANSPARENT" stroke="#174D3B" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                            </graphic>
+                        </Label>
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Mama Danes" styleClass="nama-login"/>
+                            <Label text="Toko sembako" styleClass="ringkas"/>
+                        </VBox>
+                    </HBox>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <Label text="Pencatatan toko sembako" styleClass="judul-login" wrapText="true"/>
+                    <Label text="Catat transaksi dan pantau persediaan barang di satu tempat." styleClass="ringkas" wrapText="true"/>
+                    <Region VBox.vgrow="ALWAYS"/>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label styleClass="ikon-login">
+                            <graphic>
+                                <SVGPath content="M7 21C7 21.55228 7.44772 22 8 22C8.55228 22 9 21.55228 9 21C9 20.44772 8.55228 20 8 20C7.44772 20 7 20.44772 7 21ZM18 21C18 21.55228 18.44772 22 19 22C19.55228 22 20 21.55228 20 21C20 20.44772 19.55228 20 19 20C18.44772 20 18 20.44772 18 21ZM2.05 2.05H4.05L6.71 14.47C6.91128 15.40828 7.75061 16.07135 8.71 16.05H18.49C19.42767 16.04849 20.2384 15.39574 20.44 14.48L22.09 7.05H5.12" fill="TRANSPARENT" stroke="#D4EBDC" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                            </graphic>
+                        </Label>
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Penjualan" styleClass="fitur"/>
+                            <Label text="Catat barang yang terjual." styleClass="ringkas" wrapText="true"/>
+                        </VBox>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label styleClass="ikon-login">
+                            <graphic>
+                                <SVGPath content="M16 10C16 12.20914 14.20914 14 12 14C9.79086 14 8 12.20914 8 10M3.103 6.034H20.897M3.4 5.467C3.14036 5.81319 3 6.23426 3 6.667V20C3 21.10457 3.89543 22 5 22H19C20.10457 22 21 21.10457 21 20V6.667C21 6.23426 20.85964 5.81319 20.6 5.467L18.6 2.8C18.22229 2.29639 17.62951 2 17 2H7C6.37049 2 5.77771 2.29639 5.4 2.8L3.4 5.467Z" fill="TRANSPARENT" stroke="#D4EBDC" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                            </graphic>
+                        </Label>
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Pembelian" styleClass="fitur"/>
+                            <Label text="Catat pembelian barang untuk toko." styleClass="ringkas" wrapText="true"/>
+                        </VBox>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label styleClass="ikon-login">
+                            <graphic>
+                                <SVGPath content="M18 21V10C18 9.44772 17.55228 9 17 9H7C6.44772 9 6 9.44772 6 10V21M22 19C22 20.10457 21.10457 21 20 21H4C2.89543 21 2 20.10457 2 19V8C1.99955 7.23142 2.43957 6.53057 3.132 6.197L11.082 2.223C11.65811 1.92515 12.34289 1.92515 12.919 2.223L20.867 6.197C21.55982 6.53028 22.00027 7.23119 22 8V19ZM6 13H18M6 17H18" fill="TRANSPARENT" stroke="#D4EBDC" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                            </graphic>
+                        </Label>
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Persediaan" styleClass="fitur"/>
+                            <Label text="Lihat stok dan produk yang perlu diisi." styleClass="ringkas" wrapText="true"/>
+                        </VBox>
+                    </HBox>
+                    <Region VBox.vgrow="ALWAYS"/>
+                </VBox>
+                <StackPane styleClass="latar-login" prefWidth="770" minWidth="0" HBox.hgrow="ALWAYS">
+                    <VBox styleClass="kartu-login" maxWidth="610" maxHeight="-Infinity" spacing="22">
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Masuk ke aplikasi" styleClass="judul"/>
+                            <Label text="Gunakan akun pemilik Toko Sembako Mama Danes." styleClass="sekunder" wrapText="true"/>
+                        </VBox>
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Nama pengguna *" styleClass="kolom"/>
+                            <TextField fx:id="namaPengguna" promptText="Masukkan nama pengguna" maxWidth="Infinity" minWidth="0"/>
+                        </VBox>
+                        <VBox spacing="6" minWidth="0">
+                            <Label text="Kata sandi *" styleClass="kolom"/>
+                            <StackPane alignment="CENTER_RIGHT">
+                                <PasswordField fx:id="kataSandi" styleClass="sandi" promptText="Masukkan kata sandi"/>
+                                <TextField fx:id="terlihat" visible="false" styleClass="sandi" promptText="Masukkan kata sandi"/>
+                                <ToggleButton fx:id="lihatSandi" styleClass="mata" accessibleText="Tampilkan kata sandi">
+                                    <graphic>
+                                        <SVGPath content="M2.062 12.348C1.97866 12.12348 1.97866 11.87652 2.062 11.652C3.72202 7.62691 7.64603 5.00062 12 5.00062C16.35397 5.00062 20.27798 7.62691 21.938 11.652C22.02134 11.87652 22.02134 12.12348 21.938 12.348C20.27798 16.37309 16.35397 18.99938 12 18.99938C7.64603 18.99938 3.72202 16.37309 2.062 12.348M9 12C9 13.65685 10.34315 15 12 15C13.65685 15 15 13.65685 15 12C15 10.34315 13.65685 9 12 9C10.34315 9 9 10.34315 9 12Z" fill="TRANSPARENT" stroke="#53695E" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                                    </graphic>
+                                </ToggleButton>
+                            </StackPane>
+                        </VBox>
+                        <Button fx:id="tombolMasuk" text="Masuk" styleClass="utama" maxWidth="Infinity" defaultButton="true">
+                            <graphic>
+                                <SVGPath content="M10 17 15 12 10 7M15 12H3M15 3H19C20.10457 3 21 3.89543 21 5V19C21 20.10457 20.10457 21 19 21H15" fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                            </graphic>
+                        </Button>
+                        <Label fx:id="catatan" text="Akses khusus pemilik usaha." styleClass="sekunder" wrapText="true"/>
+                    </VBox>
+                </StackPane>
+            </HBox>
+        </content>
+    </ScrollPane>
+</StackPane>
