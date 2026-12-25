@@ -1,7 +1,9 @@
 package com.mamadanes.database;
 
 import com.mamadanes.model.*;
+import com.mamadanes.model.Data.*;
 import java.sql.*;
+import java.util.*;
 
 public final class TokoDAO {
     @FunctionalInterface interface Sumber { Connection buka() throws SQLException; }
@@ -29,6 +31,20 @@ public final class TokoDAO {
         try (PreparedStatement s = c.prepareStatement(sql)) {
             for (int i = 0;i<args.length;i++) s.setObject(i + 1, args[i]);
             s.executeUpdate();
+        }
+    }
+
+    private static void sesi(Connection c, Pengguna akun, boolean kunci) throws SQLException {
+        if (akun == null || !akun.isLoginAktif()) throw new IllegalStateException("Silakan masuk kembali.");
+        try (PreparedStatement s = c.prepareStatement("SELECT password_hash,username FROM pengguna WHERE username=?"
+                + (kunci ? " FOR UPDATE" : ""))) {
+            s.setString(1, akun.getUsername());
+            try (ResultSet r = s.executeQuery()) {
+                if (!r.next() || !akun.hashTersimpan().equals(r.getString(1))) {
+                    akun.logout();
+                    throw new IllegalStateException("Akun berubah. Silakan masuk kembali.");
+                }
+            }
         }
     }
 
@@ -78,5 +94,58 @@ public final class TokoDAO {
         }
         Pengguna akun = Pengguna.dariBasisData(user, hash);
         return akun.login(user, sandi) ? akun : null;
+    }
+
+    private static final String PRODUK = """
+        SELECT kode,nama,satuan,harga_beli,harga_jual,stok,batas_bawah_stok,aktif,punya_riwayat
+        FROM produk WHERE dihapus=0
+        """;
+    private static Barang barang(ResultSet r) throws SQLException {
+        return new Barang(r.getString(1), r.getString(2), r.getString(3), r.getBigDecimal(4),
+                r.getBigDecimal(5), r.getInt(6), r.getInt(7), r.getBoolean(8), r.getBoolean(9));
+    }
+
+    public Isi muat(Pengguna akun) throws SQLException {
+        return transaksi(c -> {
+            sesi(c, akun, false);
+            Map<String, Barang> semua = new LinkedHashMap<>();
+            try (PreparedStatement s = c.prepareStatement(PRODUK + " ORDER BY kode"); ResultSet r = s.executeQuery()) {
+                while (r.next()) { Barang b = barang(r); semua.put(b.kode(), b); }
+            }
+            List<Nota> nota = baca(c, true, null);
+            nota.addAll(baca(c, false, null));
+            for (Nota n : nota) for (Baris b : n.rincian()) if (!semua.containsKey(b.kode()))
+                throw new IllegalStateException("Ada rincian tanpa produk. Periksa integritas database.");
+            return new Isi(semua, nota);
+        });
+    }
+
+    private static List<Nota> baca(Connection c, boolean jual, String kode) throws SQLException {
+        String t = jual ? "penjualan" : "pembelian";
+        String sql = "SELECT n.kode,n.tanggal,n.dibuat_oleh,n.dibatalkan,"+(jual ? "''" : "n.keterangan")+
+                ",d.kode_produk,d.jumlah,d.harga_satuan FROM "+t + " n LEFT JOIN detail_"+t+
+                " d ON d.kode_"+t + "=n.kode WHERE n.disimpan=1"+(kode == null ? "" : " AND n.kode=?")+
+                " ORDER BY n.tanggal DESC,n.kode DESC,d.kode_produk"+(kode == null ? "" : " FOR UPDATE");
+        List<Nota> hasil = new ArrayList<>();
+        try (PreparedStatement s = c.prepareStatement(sql)) {
+            if (kode != null) s.setString(1, kode);
+            try (ResultSet r = s.executeQuery()) {
+                boolean ada = r.next();
+                while (ada) {
+                    String k = r.getString(1);
+                    var tanggal = r.getDate(2).toLocalDate();
+                    String pemilik = r.getString(3), info = r.getString(5);
+                    boolean batal = r.getBoolean(4);
+                    List<Baris> detail = new ArrayList<>();
+                    do {
+                        if (r.getString(6) == null) throw new IllegalStateException("Transaksi tanpa rincian. Periksa database.");
+                        detail.add(new Baris(r.getString(6), r.getInt(7), r.getBigDecimal(8)));
+                        ada = r.next();
+                    } while (ada && k.equals(r.getString(1)));
+                    hasil.add(new Nota(jual, k, tanggal, pemilik, info, batal, detail));
+                }
+            }
+        }
+        return hasil;
     }
 }

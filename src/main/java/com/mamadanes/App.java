@@ -3,6 +3,7 @@ package com.mamadanes;
 import com.mamadanes.controller.*;
 import com.mamadanes.database.TokoDAO;
 import com.mamadanes.database.KoneksiDatabase;
+import com.mamadanes.model.Data.Isi;
 import com.mamadanes.model.Pengguna;
 import java.io.InputStream;
 import java.sql.SQLException;
@@ -17,7 +18,7 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Font;
 import javafx.stage.*;
 
-public final class App extends Application {
+public final class App extends Application implements Sesi {
     private final TokoDAO db = new TokoDAO();
     private final ExecutorService pekerja = Executors.newSingleThreadExecutor();
     private final StackPane kanvas = new StackPane();
@@ -27,6 +28,7 @@ public final class App extends Application {
     private Layar aktif;
     private boolean sibuk, selesai;
     private Pengguna akun;
+    private Isi data;
     private int gagal;
     private long bukaLagi;
 
@@ -103,6 +105,9 @@ public final class App extends Application {
         pekerja.shutdown();
     }
 
+    public Pengguna akun() { return akun; }
+    public Isi data() { return data; }
+    public TokoDAO db() { return db; }
     public void tampil(Layar l) {
         aktif = l;
         kanvas.getChildren().setAll(l.root);
@@ -120,7 +125,7 @@ public final class App extends Application {
         a.showAndWait();
     }
 
-    private void keluar() {
+    public void keluar() {
         login();
     }
 
@@ -168,9 +173,22 @@ public final class App extends Application {
         kanvas.setDisable(false);
     }
 
+    public void muat(Runnable sesudah, boolean tersimpan) {
+        proses(() -> {
+            try { return db.muat(akun); }
+            catch (Exception e) {
+                if (tersimpan) {
+                    akun.logout();
+                    throw new IllegalStateException("Perubahan sudah tersimpan. Masuk lagi untuk membaca data terbaru.");
+                }
+                throw e;
+            }
+        }, baru -> {data = baru;sesudah.run();});
+    }
     private void login() {
         if (akun != null) akun.logout();
         akun = null;
+        data = null;
         Layar l = new Layar("login");
         tampil(l);
         TextField user = l.isian("namaPengguna");
@@ -191,7 +209,9 @@ public final class App extends Application {
             if (bukaLagi != 0 && sisa>0) { l.tulis("catatan", "Tunggu "+(sisa/1_000_000_000L + 1) + " detik untuk mencoba lagi.");return; }
             sandi.clear(); jelas.clear(); mata.setSelected(false);
             proses(() -> {
-                return db.masuk(nama, kata);
+                Pengguna p = db.masuk(nama, kata);
+                if (p == null) return null;
+                return new Hasil(p, db.muat(p));
             }, hasil -> {
                 if (hasil == null) {
                     gagal++;
@@ -200,13 +220,8 @@ public final class App extends Application {
                     sandi.requestFocus(); return;
                 }
                 gagal = 0; bukaLagi = 0;
-                akun = hasil;
-                Button kembali = new Button("Keluar");
-                kembali.setOnAction(event -> keluar());
-                VBox isi = new VBox(18, new Label("Masuk sebagai " + akun.getUsername()), kembali);
-                isi.setAlignment(javafx.geometry.Pos.CENTER);
-                isi.setStyle("-fx-font-family: Inter; -fx-font-size: 20px;");
-                kanvas.getChildren().setAll(isi);
+                akun = hasil.akun(); data = hasil.data();
+                new Halaman(this).dashboard();
             });
         });
         user.setOnAction(e -> (mata.isSelected() ? jelas : sandi).requestFocus());
@@ -215,6 +230,7 @@ public final class App extends Application {
         });
     }
 
+    private record Hasil(Pengguna akun, Isi data) {}
     private void akunAwal(Layar l) {
         l.tulis("catatan", "Belum ada akun. Tekan Masuk untuk membuat akun pemilik.");
         l.klik("tombolMasuk", () -> proses(db::belumAdaPemilik, belum -> {

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="halaman" minWidth="0" minHeight="-Infinity" spacing="20" prefWidth="1080" stylesheets="@../css/toko.css">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="6" minWidth="0" HBox.hgrow="ALWAYS">
+            <Label fx:id="judul" text="Dashboard toko" styleClass="judul"/>
+            <Label fx:id="deskripsi" text="Selamat datang, Ibu Danes. Berikut ringkasan toko hari ini." styleClass="sekunder" wrapText="true"/>
+        </VBox>
+    </HBox>
+    <GridPane fx:id="statistik" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="25.0"/>
+            <ColumnConstraints percentWidth="25.0"/>
+            <ColumnConstraints percentWidth="25.0"/>
+            <ColumnConstraints percentWidth="25.0"/>
+        </columnConstraints>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Penjualan hari ini" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M7 21C7 21.5523 7.4477 22 8 22C8.5523 22 9 21.5523 9 21C9 20.4477 8.5523 20 8 20C7.4477 20 7 20.4477 7 21ZM18 21C18 21.5523 18.4477 22 19 22C19.5523 22 20 21.5523 20 21C20 20.4477 19.5523 20 19 20C18.4477 20 18 20.4477 18 21ZM2.05 2.05H4.05L6.71 14.47C6.9113 15.4083 7.7506 16.0713 8.71 16.05H18.49C19.4277 16.0485 20.2384 15.3957 20.44 14.48L22.09 7.05H5.12" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka1" text="0" styleClass="nominal" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan1" styleClass="kecil" wrapText="true"/>
+        </VBox>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Pembelian hari ini" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M16 10C16 12.2091 14.2091 14 12 14C9.7909 14 8 12.2091 8 10M3.103 6.034H20.897M3.4 5.467C3.1404 5.8132 3 6.2343 3 6.667V20C3 21.1046 3.8954 22 5 22H19C20.1046 22 21 21.1046 21 20V6.667C21 6.2343 20.8596 5.8132 20.6 5.467L18.6 2.8C18.2223 2.2964 17.6295 2 17 2H7C6.3705 2 5.7777 2.2964 5.4 2.8L3.4 5.467Z" fill="TRANSPARENT" stroke="#235D7D" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka2" text="0" styleClass="biru" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan2" styleClass="kecil" wrapText="true"/>
+        </VBox>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Produk aktif" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M12 22V12M16 17 18 19 22 15M21 11.127V8C20.9993 7.2862 20.6182 6.6269 20 6.27L13 2.27C12.3812 1.9127 11.6188 1.9127 11 2.27L4 6.27C3.3818 6.6269 3.0007 7.2862 3 8L3 16C3.0011 16.7134 3.3821 17.3723 4 17.729L11 21.729C11.6186 22.0866 12.381 22.087 13 21.73L14.32 20.977M3.29 7 12 12 20.71 7M7.5 4.27 16.497 9.418" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka3" text="0" styleClass="nominal" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan3" styleClass="kecil" wrapText="true"/>
+        </VBox>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="3" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Perlu restok" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M21.73 18 13.73 4C13.3749 3.3734 12.7103 2.9861 11.99 2.9861C11.2697 2.9861 10.6051 3.3734 10.25 4L2.25 18C1.8911 18.6216 1.8928 19.3878 2.2544 20.0078C2.6161 20.6278 3.2823 21.0065 4 21H20C20.7142 20.9993 21.3737 20.6178 21.7305 19.9991C22.0873 19.3804 22.0871 18.6185 21.73 18M12 9V13M12 17H12.01" fill="TRANSPARENT" stroke="#835317" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka4" text="0" styleClass="coklat" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan4" styleClass="kecil" wrapText="true"/>
+        </VBox>
+    </GridPane>
+    <GridPane fx:id="ringkasan" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="58.0"/>
+            <ColumnConstraints percentWidth="42.0"/>
+        </columnConstraints>
+        <VBox styleClass="kartu" minWidth="0" spacing="14" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Penjualan terakhir" styleClass="subjudul"/>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <VBox fx:id="terakhir" minWidth="0" VBox.vgrow="ALWAYS"/>
+            <Label text="Total pendapatan menghitung penjualan yang berhasil." styleClass="kecil" wrapText="true"/>
+        </VBox>
+        <VBox styleClass="kartu" minWidth="0" spacing="14" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS" GridPane.vgrow="ALWAYS">
+            <Label text="Perlu perhatian" styleClass="subjudul"/>
+            <Label text="Produk aktif yang perlu diisi kembali." styleClass="sekunder"/>
+            <VBox fx:id="restok" VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </GridPane>
+</VBox>

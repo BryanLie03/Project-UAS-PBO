@@ -1,5 +1,9 @@
 package com.mamadanes.model;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.*;
+
 public final class Data {
     private Data() {}
 
@@ -7,5 +11,95 @@ public final class Data {
         if (s == null || s.isBlank() || s.strip().length() > batas || s.chars().anyMatch(Character::isISOControl))
             throw new IllegalArgumentException("Kolom wajib diisi dan maksimal " + batas + " karakter.");
         return s.strip();
+    }
+
+    private static double dariDesimal(BigDecimal harga) {
+        if (harga == null) throw new IllegalArgumentException("Harga wajib diisi.");
+        double nilai = harga.doubleValue();
+        if (!Double.isFinite(nilai) || BigDecimal.valueOf(nilai).compareTo(harga) != 0)
+            throw new IllegalArgumentException("Harga terlalu besar untuk disimpan tanpa perubahan nilai.");
+        return nilai;
+    }
+
+    public record Barang(String kode, String nama, String satuan, double beli, double jual,
+                         int stok, int batas, boolean aktif, boolean riwayat) {
+        public Barang(String kode, String nama, String satuan, BigDecimal beli, BigDecimal jual,
+                      int stok, int batas, boolean aktif, boolean riwayat) {
+            this(kode, nama, satuan, dariDesimal(beli), dariDesimal(jual), stok, batas, aktif, riwayat);
+        }
+        public Barang {
+            kode = wajib(kode, 50);
+            nama = wajib(nama, 150);
+            satuan = wajib(satuan, 50);
+            if (!Produk.hargaValid(beli) || !Produk.hargaValid(jual))
+                throw new IllegalArgumentException("Harga harus positif, maksimal 16 digit dan 2 desimal.");
+            if (stok < 0 || batas < 0) throw new IllegalArgumentException("Stok atau batas negatif.");
+        }
+        public double harga(boolean penjualan) { return penjualan ? jual : beli; }
+        public String kondisi() {
+            if (!aktif) return "Tidak dipantau";
+            return stok == 0 ? "Habis" : stok <= batas ? "Hampir habis" : "Aman";
+        }
+        public Produk produk() {
+            Produk p = new Produk(kode, nama, satuan, beli, jual, stok, batas);
+            if (!aktif) p.nonaktifkan();
+            if (riwayat) p.tandaiPunyaRiwayat();
+            return p;
+        }
+        @Override public String toString() { return nama + " (" + kode + ")"; }
+    }
+
+    public record Baris(String kode, int jumlah, double harga) {
+        public Baris(String kode, int jumlah, BigDecimal harga) {
+            this(kode, jumlah, dariDesimal(harga));
+        }
+        public Baris {
+            kode = wajib(kode, 50);
+            if (jumlah < 1 || !Produk.hargaValid(harga))
+                throw new IllegalArgumentException("Periksa jumlah dan harga produk.");
+        }
+        public BigDecimal subtotal() {
+            return BigDecimal.valueOf(harga).setScale(2).multiply(BigDecimal.valueOf(jumlah));
+        }
+    }
+
+    public record Nota(boolean jual, String kode, LocalDate tanggal, String pemilik, String info,
+                       boolean batal, List<Baris> rincian) {
+        public Nota {
+            kode = wajib(kode, 50);
+            pemilik = wajib(pemilik, 100);
+            if (tanggal == null || tanggal.getYear()<1000 || tanggal.getYear()>9999)
+                throw new IllegalArgumentException("Periksa tanggal transaksi.");
+            if (info == null || info.length()>16000 || (jual && !info.isEmpty()))
+                throw new IllegalArgumentException("Periksa keterangan transaksi.");
+            if (rincian.isEmpty()) throw new IllegalArgumentException("Tambahkan minimal satu produk.");
+            Set<String> unik = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+            for (Baris b : rincian) if (!unik.add(b.kode()))
+                throw new IllegalArgumentException("Produk ganda. Ubah jumlah di baris yang ada.");
+            rincian = rincian.stream().sorted(Comparator.comparing(Baris::kode)).toList();
+        }
+        public BigDecimal total() { return jumlahkan(rincian); }
+        public String status() { return batal ? "Dibatalkan" : jual ? "Berhasil" : "Tercatat"; }
+        public Baris cari(String k) { return rincian.stream().filter(b -> b.kode.equals(k)).findFirst().orElse(null); }
+        public Nota batalkan() { return new Nota(jual, kode, tanggal, pemilik, info, true, rincian); }
+    }
+
+    public static BigDecimal jumlahkan(Collection<Baris> baris) {
+        return baris.stream().map(Baris::subtotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public record Isi(Map<String, Barang> barang, List<Nota> nota) {
+        public Isi {
+            barang = Collections.unmodifiableMap(new LinkedHashMap<>(barang));
+            nota = List.copyOf(nota);
+        }
+        public List<Nota> periode(boolean jual, LocalDate dari, LocalDate sampai) {
+            LayananPersediaan.validasiPeriode(dari, sampai);
+            return nota.stream().filter(n -> n.jual == jual && !n.tanggal.isBefore(dari)
+                && !n.tanggal.isAfter(sampai)).toList();
+        }
+        public static BigDecimal efektif(List<Nota> daftar) {
+            return daftar.stream().filter(n -> !n.batal).map(Nota::total).reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
     }
 }
