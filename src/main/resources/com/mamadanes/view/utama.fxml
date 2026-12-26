@@ -24,6 +24,11 @@
                     <SVGPath content="M3 3H10V12H3V3ZM14 3H21V8H14V3ZM14 12H21V21H14V12ZM3 16H10V21H3V16Z" fill="TRANSPARENT" stroke="#376450" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
                 </graphic>
             </Button>
+            <Button fx:id="menu_data_produk" text="Data Produk" styleClass="menu" maxWidth="Infinity" minWidth="0" accessibleText="Data Produk">
+                <graphic>
+                    <SVGPath content="M11 21.73C11.6188 22.0873 12.3812 22.0873 13 21.73L20 17.73C20.6182 17.3731 20.9993 16.7138 21 16V8C20.9993 7.2862 20.6182 6.6269 20 6.27L13 2.27C12.3812 1.9127 11.6188 1.9127 11 2.27L4 6.27C3.3818 6.6269 3.0007 7.2862 3 8L3 16C3.0007 16.7138 3.3818 17.3731 4 17.73L11 21.73ZM12 22V12M3.29 7 12 12 20.71 7M7.5 4.27 16.5 9.42" fill="TRANSPARENT" stroke="#376450" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Button>
             <Region VBox.vgrow="ALWAYS"/>
             <Separator/>
             <HBox alignment="CENTER_LEFT" spacing="12" fx:id="akun">

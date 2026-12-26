@@ -140,6 +140,16 @@ public final class App extends Application implements Sesi {
         Layar d = new Layar("konfirmasi");
         String judul, tombol, catatan;
         switch (nama) {
+            case "hapus-produk" -> {
+                judul = "Hapus produk ini?";
+                tombol = "Hapus Produk";
+                catatan = "Produk akan disembunyikan dari daftar. Kodenya tidak dapat digunakan ulang.";
+            }
+            case "nonaktif-produk" -> {
+                judul = "Nonaktifkan produk ini?";
+                tombol = "Nonaktifkan";
+                catatan = "Produk tidak dapat dipilih pada transaksi baru. Data dan riwayat tetap tersimpan.";
+            }
             case "keluar" -> {
                 judul = "Keluar dari akun?";
                 tombol = "Keluar";
@@ -206,6 +216,10 @@ public final class App extends Application implements Sesi {
         sibuk = false;
         tunggu.setVisible(false);
         kanvas.setDisable(false);
+    }
+
+    public void simpan(Callable<Void> tugas, Runnable sesudah) {
+        proses(tugas, hasil -> muat(sesudah, true));
     }
 
     public void muat(Runnable sesudah, boolean tersimpan) {

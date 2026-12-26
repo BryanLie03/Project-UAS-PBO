@@ -2,6 +2,7 @@ package com.mamadanes.database;
 
 import com.mamadanes.model.*;
 import com.mamadanes.model.Data.*;
+import java.math.BigDecimal;
 import java.sql.*;
 import java.util.*;
 
@@ -25,6 +26,10 @@ public final class TokoDAO {
                 throw e;
             }
         }
+    }
+
+    private static BigDecimal hargaSQL(double harga) {
+        return BigDecimal.valueOf(harga).setScale(2);
     }
 
     private static void tulis(Connection c, String sql, Object... args) throws SQLException {
@@ -103,6 +108,70 @@ public final class TokoDAO {
     private static Barang barang(ResultSet r) throws SQLException {
         return new Barang(r.getString(1), r.getString(2), r.getString(3), r.getBigDecimal(4),
                 r.getBigDecimal(5), r.getInt(6), r.getInt(7), r.getBoolean(8), r.getBoolean(9));
+    }
+
+    private static Barang kunci(Connection c, String kode) throws SQLException {
+        try (PreparedStatement s = c.prepareStatement(PRODUK + " AND kode=? FOR UPDATE")) {
+            s.setString(1, kode);
+            try (ResultSet r = s.executeQuery()) {
+                if (!r.next()) throw new IllegalStateException("Produk tidak tersedia. Buka ulang daftar produk.");
+                Barang b = barang(r);
+                if (!b.kode().equals(kode)) throw new IllegalStateException("Kode produk tidak cocok.");
+                return b;
+            }
+        }
+    }
+
+    public enum Aksi { TAMBAH, EDIT, NONAKTIF, HAPUS }
+
+    public void produk(Pengguna akun, Aksi aksi, Barang lama, Barang nilai) throws SQLException {
+        transaksi(c -> {
+            sesi(c, akun, true);
+            if (aksi == Aksi.TAMBAH) {
+                Produk p = nilai.produk();
+                new LayananPersediaan().tambahProduk(p);
+                tulis(c, "INSERT INTO produk(kode,nama,satuan,harga_beli,harga_jual,stok,batas_bawah_stok) VALUES(?,?,?,?,?,?,?)",
+                    nilai.kode(), nilai.nama(), nilai.satuan(), hargaSQL(nilai.beli()), hargaSQL(nilai.jual()), nilai.stok(), nilai.batas());
+                return null;
+            }
+            if (!kunci(c, lama.kode()).equals(lama)) throw berubah();
+            Produk p = lama.produk();
+            switch (aksi) {
+                case EDIT -> {
+                    if (!nilai.kode().equals(lama.kode()) || lama.stok() != nilai.stok() || nilai.aktif() != lama.aktif())
+                        throw new IllegalStateException("Kode, status dan stok tidak dapat diubah di sini.");
+                    p.ubahData(nilai.nama(), nilai.satuan());
+                    p.ubahHarga(nilai.beli(), nilai.jual());
+                    p.ubahBatasBawahStok(nilai.batas());
+                    tulis(c, "UPDATE produk SET nama=?,satuan=?,harga_beli=?,harga_jual=?,batas_bawah_stok=? WHERE kode=?",
+                            nilai.nama(), nilai.satuan(), hargaSQL(nilai.beli()), hargaSQL(nilai.jual()), nilai.batas(), lama.kode());
+                }
+                case NONAKTIF -> {
+                    if (!lama.aktif()) throw berubah();
+                    p.nonaktifkan();
+                    tulis(c, "UPDATE produk SET aktif=0 WHERE kode=?", lama.kode());
+                }
+                case HAPUS -> {
+                    p.hapus();
+                    try (PreparedStatement s = c.prepareStatement("""
+                        SELECT kode_produk FROM detail_penjualan WHERE kode_produk=?
+                        UNION ALL SELECT kode_produk FROM detail_pembelian WHERE kode_produk=? LIMIT 1
+                        """)) {
+                        s.setString(1, lama.kode()); s.setString(2, lama.kode());
+                        try (ResultSet r = s.executeQuery()) {
+                            if (r.next()) throw new IllegalStateException("Produk ini sudah memiliki riwayat.");
+                        }
+                    }
+                    tulis(c, "UPDATE produk SET aktif=0,dihapus=1 WHERE kode=?", lama.kode());
+                }
+                default -> throw new IllegalArgumentException("Perintah tidak tersedia.");
+            }
+            return null;
+        });
+    }
+
+    private static IllegalStateException berubah() {
+        return new IllegalStateException("Data berubah. Kembali ke daftar lalu buka ulang sebelum menyimpan.");
     }
 
     public Isi muat(Pengguna akun) throws SQLException {

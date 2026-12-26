@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="halaman" minWidth="0" minHeight="-Infinity" spacing="20" prefWidth="1080" stylesheets="@../css/toko.css">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="6" minWidth="0" HBox.hgrow="ALWAYS">
+            <Label fx:id="judul" text="Data Produk" styleClass="judul"/>
+            <Label fx:id="deskripsi" text="Kelola informasi, harga, dan status produk toko." styleClass="sekunder" wrapText="true"/>
+        </VBox>
+        <Button fx:id="aksi_atas" text="Tambah Produk" styleClass="utama">
+            <graphic>
+                <SVGPath content="M5 12H19M12 5V19" fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+            </graphic>
+        </Button>
+    </HBox>
+    <GridPane fx:id="statistik" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="33.333333333333336"/>
+            <ColumnConstraints percentWidth="33.333333333333336"/>
+            <ColumnConstraints percentWidth="33.333333333333336"/>
+        </columnConstraints>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Total produk" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M2.97 12.92C2.3695 13.2808 2.0015 13.9295 2 14.63L2 17.87C2.0015 18.5705 2.3695 19.2192 2.97 19.58L5.97 21.38C6.6039 21.7608 7.3961 21.7608 8.03 21.38L12 19V13.5L7 10.5L2.97 12.92H2.97ZM7 16.5 2.26 13.65M7 16.5 12 13.5M7 16.5V21.67M12 13.5V19L15.97 21.38C16.6039 21.7608 17.3961 21.7608 18.03 21.38L21.03 19.58C21.6305 19.2192 21.9985 18.5705 22 17.87V14.63C21.9985 13.9295 21.6305 13.2808 21.03 12.92L17 10.5L12 13.5ZM17 16.5 12 13.5M17 16.5 21.74 13.65M17 16.5V21.67M7.97 4.42C7.3695 4.7808 7.0015 5.4295 7 6.13V10.5L12 13.5L17 10.5V6.13C16.9985 5.4295 16.6305 4.7808 16.03 4.42L13.03 2.62C12.3961 2.2392 11.6039 2.2392 10.97 2.62L7.97 4.42H7.97ZM12 8 7.26 5.15M12 8 16.74 5.15M12 13.5V8" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka1" text="0" styleClass="nominal" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan1" text="Produk terdaftar" styleClass="kecil" wrapText="true"/>
+        </VBox>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Produk aktif" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M2 12C2 17.5228 6.4772 22 12 22C17.5228 22 22 17.5228 22 12C22 6.4772 17.5228 2 12 2C6.4772 2 2 6.4772 2 12ZM9 12 11 14 15 10" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka2" text="0" styleClass="nominal" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan2" text="Dapat dipilih saat transaksi" styleClass="kecil" wrapText="true"/>
+        </VBox>
+        <VBox spacing="10" minWidth="0" styleClass="stat" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Label text="Produk nonaktif" styleClass="kolom" wrapText="true" graphicTextGap="9">
+                <graphic>
+                    <SVGPath content="M2 12C2 17.5228 6.4772 22 12 22C17.5228 22 22 17.5228 22 12C22 6.4772 17.5228 2 12 2C6.4772 2 2 6.4772 2 12ZM4.929 4.929 19.07 19.071" fill="TRANSPARENT" stroke="#4F6058" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Label>
+            <Label fx:id="angka3" text="0" styleClass="nilai" maxWidth="Infinity" minWidth="0"/>
+            <Label fx:id="catatan3" text="Disimpan dalam daftar produk" styleClass="kecil" wrapText="true"/>
+        </VBox>
+    </GridPane>
+    <VBox styleClass="kartu" minWidth="0" spacing="14" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label text="Daftar produk" styleClass="subjudul"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="cakupan" styleClass="sekunder" maxWidth="Infinity" minWidth="0"/>
+        </HBox>
+        <ScrollPane fx:id="gulir_tabel" fitToWidth="true" minWidth="0" minHeight="-Infinity" styleClass="gulir-tabel">
+            <content>
+                <VBox fx:id="tabel"/>
+            </content>
+        </ScrollPane>
+        <HBox fx:id="pager" alignment="CENTER_RIGHT" spacing="8" managed="false" visible="false"/>
+        <Label fx:id="petunjuk" text="Hapus hanya tersedia untuk produk yang belum memiliki riwayat transaksi." styleClass="catatan" wrapText="true"/>
+    </VBox>
+</VBox>

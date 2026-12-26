@@ -54,6 +54,19 @@
             <Label fx:id="catatan4" styleClass="kecil" wrapText="true"/>
         </VBox>
     </GridPane>
+    <VBox styleClass="kartu" minWidth="0" spacing="14">
+        <Label text="Akses cepat" styleClass="subjudul"/>
+        <GridPane fx:id="cepat" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="100.0"/>
+            </columnConstraints>
+            <Button fx:id="tombol_tambah_produk" text="Tambah Produk" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <graphic>
+                    <SVGPath content="M5 12H19M12 5V19" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Button>
+        </GridPane>
+    </VBox>
     <GridPane fx:id="ringkasan" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT" VBox.vgrow="ALWAYS">
         <columnConstraints>
             <ColumnConstraints percentWidth="58.0"/>
