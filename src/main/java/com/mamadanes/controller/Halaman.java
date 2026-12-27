@@ -25,7 +25,8 @@ public final class Halaman {
         l.tulis("jalur", judul);
         l.tombol("menu_" + menu).getStyleClass().add("aktif");
         l.klik("menu_dashboard", () -> sesi.muat(this::dashboard, false));
-        l.klik("menu_data_produk", () -> sesi.muat(() -> daftar(0), false));
+        l.klik("menu_data_produk", () -> sesi.muat(() -> daftar(false, 0), false));
+        l.klik("menu_stok_produk", () -> sesi.muat(() -> daftar(true, 0), false));
         l.klik("tombol_keluar", sesi::keluar);
         return l;
     }
@@ -77,29 +78,45 @@ public final class Halaman {
                     identitas(b.nama(), "Stok saat ini  " + b.stok() + " " + b.satuan()), status(b.kondisi())));
         }
         l.klik("tombol_tambah_produk", () -> formProduk(null, 0));
+        l.klik("tombol_lihat_stok_produk", () -> daftar(true, 0));
         sesi.tampil(l);
     }
 
-    private void daftar(int halaman) {
-        Layar l = buka("produk", "data_produk", "Data Produk");
+    private void daftar(boolean stok, int halaman) {
+        Layar l = stok ? buka("stok", "stok_produk", "Stok Produk")
+                       : buka("produk", "data_produk", "Data Produk");
         List<Barang> data = List.copyOf(sesi.data().barang().values());
         int jumlah = data.size();
         long aktif = data.stream().filter(Barang::aktif).count();
         l.tulis("cakupan", jumlah + " produk");
-        l.tulis("angka1", jumlah);
-        l.tulis("angka2", aktif);
-        l.tulis("angka3", jumlah - aktif);
-        Tabel tabel = new Tabel(l, 970, new int[]{18, 8, 13, 13, 7, 12, 29},
-                "Produk / kode", "Satuan", ">Harga beli", ">Harga jual", ">Stok", "Status", "Tindakan");
-        l.klik("aksi_atas", () -> formProduk(null, tabel.halaman()));
-        tabel.isi(data, halaman, b -> {
-            HBox opsi = tindakan(aksi("Edit", () -> formProduk(b, tabel.halaman())));
-            if (b.aktif()) opsi.getChildren().add(aksi("Nonaktifkan", () -> ubahStatus(tabel, b, false)));
-            if (!b.riwayat()) opsi.getChildren().add(aksi("Hapus", () -> ubahStatus(tabel, b, true)));
-            return new Node[]{identitas(b.nama(), b.kode()), teks(b.satuan()),
-                    angka(rp(b.beli())), angka(rp(b.jual())), angka("" + b.stok()),
-                    status(b.aktif() ? "Aktif" : "Nonaktif"), opsi};
-        });
+        if (stok) {
+            l.tulis("angka1", aktif);
+            String[] kondisi = {"Aman", "Hampir habis", "Habis"};
+            for (int i = 0; i < kondisi.length; i++) {
+                String nama = kondisi[i];
+                l.tulis("angka" + (i + 2), data.stream().filter(b -> b.kondisi().equals(nama)).count());
+            }
+            Tabel tabel = new Tabel(l, 860, new int[]{25, 11, 15, 15, 16, 18},
+                    "Produk / kode", "Satuan", ">Stok saat ini", ">Batas bawah", "Status produk", "Kondisi stok");
+            tabel.isi(data, halaman, b -> new Node[]{identitas(b.nama(), b.kode()), teks(b.satuan()),
+                    angka("" + b.stok()), angka("" + b.batas()),
+                    status(b.aktif() ? "Aktif" : "Nonaktif"), status(b.kondisi())});
+        } else {
+            l.tulis("angka1", jumlah);
+            l.tulis("angka2", aktif);
+            l.tulis("angka3", jumlah - aktif);
+            Tabel tabel = new Tabel(l, 970, new int[]{18, 8, 13, 13, 7, 12, 29},
+                    "Produk / kode", "Satuan", ">Harga beli", ">Harga jual", ">Stok", "Status", "Tindakan");
+            l.klik("aksi_atas", () -> formProduk(null, tabel.halaman()));
+            tabel.isi(data, halaman, b -> {
+                HBox opsi = tindakan(aksi("Edit", () -> formProduk(b, tabel.halaman())));
+                if (b.aktif()) opsi.getChildren().add(aksi("Nonaktifkan", () -> ubahStatus(tabel, b, false)));
+                if (!b.riwayat()) opsi.getChildren().add(aksi("Hapus", () -> ubahStatus(tabel, b, true)));
+                return new Node[]{identitas(b.nama(), b.kode()), teks(b.satuan()),
+                        angka(rp(b.beli())), angka(rp(b.jual())), angka("" + b.stok()),
+                        status(b.aktif() ? "Aktif" : "Nonaktif"), opsi};
+            });
+        }
         sesi.tampil(l);
     }
 
@@ -109,7 +126,7 @@ public final class Halaman {
                 () -> sesi.simpan(() -> {
                     sesi.db().produk(sesi.akun(), hapus ? Aksi.HAPUS : Aksi.NONAKTIF, b, null);
                     return null;
-                }, () -> daftar(tabel.halaman())));
+                }, () -> daftar(false, tabel.halaman())));
     }
 
     private void formProduk(Barang b, int halaman) {
@@ -133,7 +150,7 @@ public final class Halaman {
             l.isian("kode_produk").setEditable(false);
             l.isian("stok_awal").setEditable(false);
         }
-        Runnable kembali = () -> daftar(halaman);
+        Runnable kembali = () -> daftar(false, halaman);
         l.klik("tombol_kembali", kembali);
         l.klik("tombol_batal", kembali);
         l.klik("simpan", () -> coba(() -> {
@@ -145,7 +162,7 @@ public final class Halaman {
                 return null;
             }, () -> {
                 var kode = new ArrayList<>(sesi.data().barang().keySet());
-                daftar(halamanUntuk(kode.indexOf(p.kode())));
+                daftar(false, halamanUntuk(kode.indexOf(p.kode())));
             });
         }));
         sesi.tampil(l);

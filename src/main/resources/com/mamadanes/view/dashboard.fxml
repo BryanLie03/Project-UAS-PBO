@@ -84,6 +84,11 @@
             <Label text="Perlu perhatian" styleClass="subjudul"/>
             <Label text="Produk aktif yang perlu diisi kembali." styleClass="sekunder"/>
             <VBox fx:id="restok" VBox.vgrow="ALWAYS"/>
+            <Button fx:id="tombol_lihat_stok_produk" text="Lihat Stok Produk" maxWidth="Infinity" minWidth="0">
+                <graphic>
+                    <SVGPath content="M18 21V10C18 9.4477 17.5523 9 17 9H7C6.4477 9 6 9.4477 6 10V21M22 19C22 20.1046 21.1046 21 20 21H4C2.8954 21 2 20.1046 2 19V8C1.9995 7.2314 2.4396 6.5306 3.132 6.197L11.082 2.223C11.6581 1.9252 12.3429 1.9252 12.919 2.223L20.867 6.197C21.5598 6.5303 22.0003 7.2312 22 8V19ZM6 13H18M6 17H18" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Button>
         </VBox>
     </GridPane>
 </VBox>
