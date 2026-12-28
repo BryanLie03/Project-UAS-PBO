@@ -76,6 +76,7 @@
             <HBox alignment="CENTER_LEFT" spacing="12">
                 <Label text="Penjualan terakhir" styleClass="subjudul"/>
                 <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="tombol_lihat_semua" text="Lihat semua" styleClass="aksi"/>
             </HBox>
             <VBox fx:id="terakhir" minWidth="0" VBox.vgrow="ALWAYS"/>
             <Label text="Total pendapatan menghitung penjualan yang berhasil." styleClass="kecil" wrapText="true"/>

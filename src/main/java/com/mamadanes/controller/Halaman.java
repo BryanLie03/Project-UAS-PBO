@@ -13,9 +13,13 @@ import static com.mamadanes.util.Format.*;
 public final class Halaman {
     static final DateTimeFormatter PANJANG = DateTimeFormatter.ofPattern("d MMMM uuuu", ID);
     final Sesi sesi;
+    private final Transaksi penjualan;
+    private final Transaksi pembelian;
 
     public Halaman(Sesi sesi) {
         this.sesi = sesi;
+        penjualan = new Transaksi(this, true);
+        pembelian = new Transaksi(this, false);
     }
 
     Layar buka(String nama, String menu, String judul) {
@@ -26,6 +30,8 @@ public final class Halaman {
         l.tombol("menu_" + menu).getStyleClass().add("aktif");
         l.klik("menu_dashboard", () -> sesi.muat(this::dashboard, false));
         l.klik("menu_data_produk", () -> sesi.muat(() -> daftar(false, 0), false));
+        l.klik("menu_penjualan", () -> sesi.muat(penjualan::daftar, false));
+        l.klik("menu_pembelian", () -> sesi.muat(pembelian::daftar, false));
         l.klik("menu_stok_produk", () -> sesi.muat(() -> daftar(true, 0), false));
         l.klik("tombol_keluar", sesi::keluar);
         return l;
@@ -78,6 +84,7 @@ public final class Halaman {
                     identitas(b.nama(), "Stok saat ini  " + b.stok() + " " + b.satuan()), status(b.kondisi())));
         }
         l.klik("tombol_tambah_produk", () -> formProduk(null, 0));
+        l.klik("tombol_lihat_semua", penjualan::semua);
         l.klik("tombol_lihat_stok_produk", () -> daftar(true, 0));
         sesi.tampil(l);
     }

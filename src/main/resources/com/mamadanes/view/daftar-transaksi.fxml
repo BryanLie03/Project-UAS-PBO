@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="halaman" minWidth="0" minHeight="-Infinity" spacing="20" prefWidth="1080" stylesheets="@../css/toko.css">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="6" minWidth="0" HBox.hgrow="ALWAYS">
+            <Label fx:id="judul" text="Kelola Penjualan" styleClass="judul"/>
+            <Label fx:id="deskripsi" text="Lihat transaksi pada periode yang dipilih." styleClass="sekunder" wrapText="true"/>
+        </VBox>
+        <Button fx:id="catat" text="Catat Penjualan" styleClass="utama">
+            <graphic>
+                <SVGPath content="M5 12H19M12 5V19" fill="TRANSPARENT" stroke="WHITE" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+            </graphic>
+        </Button>
+    </HBox>
+    <VBox styleClass="kartu" minWidth="0" spacing="14">
+        <Label text="Periode transaksi" styleClass="subjudul"/>
+        <GridPane fx:id="periode" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="33.333333333333336"/>
+                <ColumnConstraints percentWidth="33.333333333333336"/>
+                <ColumnConstraints percentWidth="33.333333333333336"/>
+            </columnConstraints>
+            <VBox spacing="6" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="Tanggal awal" styleClass="kolom"/>
+                <DatePicker fx:id="tanggal_awal" editable="false" maxWidth="Infinity" minWidth="0"/>
+            </VBox>
+            <VBox spacing="6" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="Tanggal akhir" styleClass="kolom"/>
+                <DatePicker fx:id="tanggal_akhir" editable="false" maxWidth="Infinity" minWidth="0"/>
+            </VBox>
+            <Button fx:id="terapkan" text="Terapkan Periode" maxWidth="Infinity" minWidth="0" GridPane.valignment="BOTTOM" GridPane.columnIndex="2" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS"/>
+        </GridPane>
+    </VBox>
+    <VBox styleClass="kartu" minWidth="0" spacing="14" VBox.vgrow="ALWAYS">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="daftar" text="Daftar penjualan" styleClass="subjudul"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="cakupan" styleClass="sekunder" maxWidth="Infinity" minWidth="0"/>
+        </HBox>
+        <ScrollPane fx:id="gulir_tabel" fitToWidth="true" minWidth="0" minHeight="-Infinity" styleClass="gulir-tabel">
+            <content>
+                <VBox fx:id="tabel"/>
+            </content>
+        </ScrollPane>
+        <HBox fx:id="pager" alignment="CENTER_RIGHT" spacing="8" managed="false" visible="false"/>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="total">
+            <VBox spacing="6" minWidth="0" HBox.hgrow="ALWAYS">
+                <Label fx:id="rekap" text="Total pendapatan penjualan" styleClass="tebal"/>
+                <Label fx:id="sebelumnya" styleClass="kecil" wrapText="true"/>
+            </VBox>
+            <Label fx:id="nominal" text="Rp0" styleClass="nominal" wrapText="true"/>
+        </HBox>
+        <Label fx:id="petunjuk" text="Transaksi yang dibatalkan tetap ada dalam riwayat dan dikecualikan dari total periode." styleClass="catatan" wrapText="true"/>
+    </VBox>
+</VBox>

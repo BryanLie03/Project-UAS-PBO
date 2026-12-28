@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" styleClass="halaman" minWidth="0" minHeight="-Infinity" spacing="20" prefWidth="1080" stylesheets="@../css/toko.css">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <VBox spacing="6" minWidth="0" HBox.hgrow="ALWAYS">
+            <Label fx:id="judul" text="Detail Penjualan" styleClass="judul"/>
+            <Label fx:id="deskripsi" text="Rincian transaksi yang sudah tersimpan." styleClass="sekunder" wrapText="true"/>
+        </VBox>
+        <Button fx:id="tombol_kembali" text="Kembali">
+            <graphic>
+                <SVGPath content="M12 19 5 12 12 5M19 12H5" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+            </graphic>
+        </Button>
+    </HBox>
+    <VBox styleClass="kartu" minWidth="0" spacing="14">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="kode" styleClass="subjudul" maxWidth="Infinity" minWidth="0"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox fx:id="status"/>
+        </HBox>
+        <GridPane fx:id="bidang" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50.0"/>
+                <ColumnConstraints percentWidth="50.0"/>
+            </columnConstraints>
+            <VBox spacing="6" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="Tanggal transaksi" styleClass="kolom"/>
+                <Label fx:id="tanggal" styleClass="nilai" maxWidth="Infinity" minWidth="0"/>
+            </VBox>
+            <VBox spacing="6" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <Label text="Dicatat oleh" styleClass="kolom"/>
+                <Label fx:id="oleh" styleClass="nilai" maxWidth="Infinity" minWidth="0"/>
+            </VBox>
+        </GridPane>
+        <VBox spacing="6" minWidth="0" fx:id="grup_info">
+            <Label text="Keterangan" styleClass="kolom"/>
+            <Label fx:id="info" styleClass="nilai" wrapText="true"/>
+        </VBox>
+    </VBox>
+    <VBox styleClass="kartu" minWidth="0" spacing="14">
+        <Label text="Rincian produk" styleClass="subjudul"/>
+        <ScrollPane fx:id="gulir_tabel" fitToWidth="true" minWidth="0" minHeight="-Infinity" styleClass="gulir-tabel">
+            <content>
+                <VBox fx:id="tabel"/>
+            </content>
+        </ScrollPane>
+        <HBox fx:id="pager" alignment="CENTER_RIGHT" spacing="8" managed="false" visible="false"/>
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="total">
+            <Label fx:id="total_teks" text="Total penjualan" styleClass="subjudul"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="nominal" styleClass="nominal" maxWidth="Infinity" minWidth="0"/>
+        </HBox>
+    </VBox>
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Button fx:id="tombol_kembali_2" text="Kembali"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="batalkan" text="Batalkan Penjualan" styleClass="bahaya"/>
+        <Button fx:id="edit" text="Edit" styleClass="utama"/>
+    </HBox>
+</VBox>
