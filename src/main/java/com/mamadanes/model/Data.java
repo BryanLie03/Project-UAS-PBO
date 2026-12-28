@@ -3,6 +3,8 @@ package com.mamadanes.model;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public final class Data {
     private Data() {}
@@ -101,5 +103,46 @@ public final class Data {
         public static BigDecimal efektif(List<Nota> daftar) {
             return daftar.stream().filter(n -> !n.batal).map(Nota::total).reduce(BigDecimal.ZERO, BigDecimal::add);
         }
+    }
+
+    public static Map<String, Produk> hitung(Pengguna akun, Map<String, Barang> terkunci, Nota lama, Nota n) {
+        LayananPersediaan.pastikanLogin(akun);
+        if (!akun.getUsername().equals(n.pemilik))
+            throw new IllegalStateException("Transaksi ini milik akun lain.");
+        if (lama == null && n.batal || lama != null && (lama.batal || lama.jual != n.jual
+                || !lama.kode.equals(n.kode) || !lama.pemilik.equals(n.pemilik)
+                || !lama.tanggal.equals(n.tanggal) || !lama.info.equals(n.info)
+                || n.batal && !n.rincian.equals(lama.rincian)))
+            throw new IllegalArgumentException("Perubahan identitas atau status tidak sah.");
+        LayananPersediaan stok = new LayananPersediaan();
+        Map<String, Produk> p = new TreeMap<>();
+        for (Barang b : terkunci.values()) {
+            Produk objek = b.produk();
+            stok.tambahProduk(objek);
+            p.put(b.kode, objek);
+        }
+        Map<String, Baris> riwayat = lama == null ? Map.of() : lama.rincian.stream()
+                .collect(Collectors.toMap(Baris::kode, Function.identity()));
+        for (Baris b : n.rincian) {
+            Barang asli = terkunci.get(b.kode);
+            if (asli == null) throw new IllegalStateException("Produk tidak ditemukan.");
+            Baris dulu = riwayat.get(b.kode);
+            double berlaku = dulu == null ? asli.harga(n.jual) : dulu.harga;
+            if (Double.compare(b.harga, berlaku) != 0)
+                throw new IllegalStateException("Harga produk berubah. Buka ulang formulir.");
+        }
+        if (n.jual) throw new IllegalArgumentException("Khusus pembelian produk.");
+        Pembelian beli = new Pembelian(n.kode, n.tanggal, n.info, akun);
+        if (lama == null) {
+            for (Baris b : n.rincian) beli.tambahDetail(new DetailPembelian(beli, p.get(b.kode), b.jumlah));
+            stok.catatPembelian(beli);
+        } else {
+            beli.pulihkan(lama.rincian.stream().map(b -> new DetailPembelian(beli, p.get(b.kode), b.jumlah, b.harga)).toList());
+            stok.muat(beli);
+            if (n.batal) stok.hapusPembelian(beli);
+            else stok.ubahPembelian(beli, n.rincian.stream()
+                .map(b -> new DetailPembelian(beli, p.get(b.kode), b.jumlah, b.harga)).toList());
+        }
+        return p;
     }
 }

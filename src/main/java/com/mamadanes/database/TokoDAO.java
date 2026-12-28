@@ -217,4 +217,42 @@ public final class TokoDAO {
         }
         return hasil;
     }
+    public void simpan(Pengguna akun, Nota lama, Nota baru) throws SQLException {
+        transaksi(c -> {
+            sesi(c, akun, true);
+            String t = baru.jual() ? "penjualan" : "pembelian";
+            List<Nota> kini = baca(c, baru.jual(), baru.kode());
+            if (lama == null && !kini.isEmpty()) throw new IllegalArgumentException("Kode transaksi sudah dipakai.");
+            if (lama != null && (kini.size() != 1 || !lama.equals(kini.get(0)))) throw berubah();
+            Set<String> daftar = new TreeSet<>();
+            if (lama != null) lama.rincian().forEach(b -> daftar.add(b.kode()));
+            baru.rincian().forEach(b -> daftar.add(b.kode()));
+            Map<String, Barang> terkunci = new TreeMap<>();
+            for (String kode : daftar) terkunci.put(kode, kunci(c, kode));
+            Map<String, Produk> hasil = Data.hitung(akun, terkunci, lama, baru);
+            if (lama == null) {
+                if (baru.jual()) tulis(c, "INSERT INTO penjualan(kode,tanggal,dibuat_oleh) VALUES(?,?,?)",
+                        baru.kode(), java.sql.Date.valueOf(baru.tanggal()), baru.pemilik());
+                else tulis(c, "INSERT INTO pembelian(kode,tanggal,dibuat_oleh,keterangan) VALUES(?,?,?,?)",
+                        baru.kode(), java.sql.Date.valueOf(baru.tanggal()), baru.pemilik(), baru.info());
+            } else if (baru.batal()) {
+                tulis(c, "UPDATE "+t + " SET dibatalkan=1 WHERE kode=?", baru.kode());
+            } else {
+                tulis(c, "DELETE FROM detail_"+t + " WHERE kode_"+t + "=?", baru.kode());
+            }
+            if (!baru.batal()) {
+                try (PreparedStatement s = c.prepareStatement("INSERT INTO detail_"+t+
+                        "(kode_"+t + ",kode_produk,jumlah,harga_satuan) VALUES(?,?,?,?)")) {
+                    for (Baris b : baru.rincian()) {
+                        s.setString(1, baru.kode()); s.setString(2, b.kode());
+                        s.setInt(3, b.jumlah()); s.setBigDecimal(4, hargaSQL(b.harga())); s.addBatch();
+                    }
+                    s.executeBatch();
+                }
+            }
+            for (Produk p : hasil.values())
+                tulis(c, "UPDATE produk SET stok=?,punya_riwayat=1 WHERE kode=?", p.getStok(), p.getKode());
+            return null;
+        });
+    }
 }

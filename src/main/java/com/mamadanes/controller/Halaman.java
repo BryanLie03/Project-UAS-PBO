@@ -83,6 +83,7 @@ public final class Halaman {
             stok.getChildren().add(baris(new int[]{60, 40}, "baris",
                     identitas(b.nama(), "Stok saat ini  " + b.stok() + " " + b.satuan()), status(b.kondisi())));
         }
+        l.klik("tombol_catat_pembelian", () -> pembelian.form());
         l.klik("tombol_tambah_produk", () -> formProduk(null, 0));
         l.klik("tombol_lihat_semua", penjualan::semua);
         l.klik("tombol_lihat_stok_produk", () -> daftar(true, 0));
@@ -103,6 +104,7 @@ public final class Halaman {
                 String nama = kondisi[i];
                 l.tulis("angka" + (i + 2), data.stream().filter(b -> b.kondisi().equals(nama)).count());
             }
+            l.klik("aksi_atas", () -> pembelian.form());
             Tabel tabel = new Tabel(l, 860, new int[]{25, 11, 15, 15, 16, 18},
                     "Produk / kode", "Satuan", ">Stok saat ini", ">Batas bawah", "Status produk", "Kondisi stok");
             tabel.isi(data, halaman, b -> new Node[]{identitas(b.nama(), b.kode()), teks(b.satuan()),

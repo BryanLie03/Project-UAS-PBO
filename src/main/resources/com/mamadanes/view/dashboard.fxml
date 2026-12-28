@@ -58,9 +58,15 @@
         <Label text="Akses cepat" styleClass="subjudul"/>
         <GridPane fx:id="cepat" hgap="16" vgap="14" minWidth="0" alignment="BOTTOM_LEFT">
             <columnConstraints>
-                <ColumnConstraints percentWidth="100.0"/>
+                <ColumnConstraints percentWidth="50.0"/>
+                <ColumnConstraints percentWidth="50.0"/>
             </columnConstraints>
-            <Button fx:id="tombol_tambah_produk" text="Tambah Produk" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Button fx:id="tombol_catat_pembelian" text="Catat Pembelian" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+                <graphic>
+                    <SVGPath content="M16 10C16 12.2091 14.2091 14 12 14C9.7909 14 8 12.2091 8 10M3.103 6.034H20.897M3.4 5.467C3.1404 5.8132 3 6.2343 3 6.667V20C3 21.1046 3.8954 22 5 22H19C20.1046 22 21 21.1046 21 20V6.667C21 6.2343 20.8596 5.8132 20.6 5.467L18.6 2.8C18.2223 2.2964 17.6295 2 17 2H7C6.3705 2 5.7777 2.2964 5.4 2.8L3.4 5.467Z" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                </graphic>
+            </Button>
+            <Button fx:id="tombol_tambah_produk" text="Tambah Produk" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
                 <graphic>
                     <SVGPath content="M5 12H19M12 5V19" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
                 </graphic>
