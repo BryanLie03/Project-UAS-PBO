@@ -150,6 +150,18 @@ public final class App extends Application implements Sesi {
                 tombol = "Nonaktifkan";
                 catatan = "Produk tidak dapat dipilih pada transaksi baru. Data dan riwayat tetap tersimpan.";
             }
+            case "batal-pembelian" -> {
+                judul = "Batalkan pembelian ini?";
+                tombol = "Batalkan Pembelian";
+                catatan = "Riwayat tetap ada dan nominal dikeluarkan dari total pengeluaran. " +
+                          "Pembatalan ditolak jika stok menjadi negatif.";
+            }
+            case "batal-penjualan" -> {
+                judul = "Batalkan penjualan ini?";
+                tombol = "Batalkan Penjualan";
+                catatan = "Riwayat tetap ada dan nominal dikeluarkan dari total pendapatan. " +
+                          "Penjualan hanya dapat dibatalkan satu kali.";
+            }
             case "keluar" -> {
                 judul = "Keluar dari akun?";
                 tombol = "Keluar";

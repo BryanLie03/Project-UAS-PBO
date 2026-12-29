@@ -4,6 +4,7 @@ import com.mamadanes.model.Data;
 import com.mamadanes.model.Data.*;
 import java.time.LocalDate;
 import java.util.*;
+import java.util.stream.Collectors;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
@@ -71,10 +72,15 @@ final class Transaksi {
 
         Tabel tabel = new Tabel(l, 920, new int[]{13, 15, 15, 16, 14, 27},
                 "Kode", "Tanggal", jual ? "Jenis produk" : "Keterangan", ">Total", "Status", "Tindakan");
-        l.klik("catat", () -> { halaman = tabel.halaman(); form(); });
+        l.klik("catat", () -> { halaman = tabel.halaman(); form(null); });
         tabel.isi(data, halaman, n -> {
             String info = jual ? n.rincian().size() + " jenis" : n.info().isBlank() ? "—" : n.info();
             HBox opsi = tindakan(aksi("Detail", () -> { halaman = tabel.halaman(); detail(n); }));
+            if (!n.batal()) {
+                opsi.getChildren().addAll(
+                        aksi("Edit", () -> { halaman = tabel.halaman(); form(n); }),
+                        aksi("Batalkan", () -> { halaman = tabel.halaman(); batalkan(n); }));
+            }
             return new Node[]{teks(n.kode(), "tebal"), teks(n.tanggal().format(PENDEK)),
                     teks(info), angka(rp(n.total())), status(n.status()), opsi};
         });
@@ -103,26 +109,47 @@ final class Transaksi {
         });
         l.klik("tombol_kembali", this::daftar);
         l.klik("tombol_kembali_2", this::daftar);
-        l.tampilkan("edit", false);
-        l.tampilkan("batalkan", false);
+        l.tampilkan("edit", !n.batal());
+        l.tampilkan("batalkan", !n.batal());
+        if (!n.batal()) {
+            l.tulis("batalkan", "Batalkan " + judul);
+            l.klik("edit", () -> form(n));
+            l.klik("batalkan", () -> batalkan(n));
+        }
         sesi.tampil(l);
     }
 
-    void form() { new Form().buka(); }
+    private void batalkan(Nota n) {
+        String barang = n.rincian().stream()
+                .map(b -> b.jumlah() + " " + produk(b).satuan() + " " + produk(b).nama())
+                .collect(Collectors.joining(", "));
+        sesi.konfirmasi("batal-" + nama, judul + " " + n.kode() + " · " + rp(n.total()),
+                (jual ? "Stok kembali: " : "Stok berkurang: ") + barang, () -> sesi.simpan(() -> {
+                    sesi.db().simpan(sesi.akun(), n, n.batalkan());
+                    return null;
+                }, this::daftar));
+    }
+
+    void form(Nota lama) { new Form(lama).buka(); }
 
     private final class Form {
+        private final Nota lama;
+        private final boolean edit;
         private final Layar l;
         private final Tabel tabel;
         private final Map<String, Baris> isi = new LinkedHashMap<>();
         private final Map<String, String> jumlah = new HashMap<>();
         private DatePicker tanggal;
 
-        Form() {
-            String aksi = "Catat " + judul;
+        Form(Nota lama) {
+            this.lama = lama;
+            edit = lama != null;
+            String aksi = (edit ? "Edit " : "Catat ") + judul;
             l = menu.buka("form-transaksi", nama, judul + "   ›   " + aksi);
             l.tulis("judul", aksi);
             tabel = new Tabel(l, 720, new int[]{29, 19, 15, 21, 16},
                     "Produk", ">Harga satuan", "Jumlah", ">Subtotal", "Tindakan");
+            if (edit) for (Baris b : lama.rincian()) tambah(b);
         }
 
         void tambah(Baris b) {
@@ -130,19 +157,34 @@ final class Transaksi {
             jumlah.put(b.kode(), Integer.toString(b.jumlah()));
         }
 
-        double harga(Barang b) { return b.harga(jual); }
+        double harga(Barang b) {
+            Baris dulu = edit ? lama.cari(b.kode()) : null;
+            return dulu == null ? b.harga(jual) : dulu.harga();
+        }
 
-        long tersedia(Barang b) { return b.stok(); }
+        long tersedia(Barang b) {
+            Baris dulu = edit ? lama.cari(b.kode()) : null;
+            return (long) b.stok() + (dulu != null && jual ? dulu.jumlah() : 0);
+        }
 
         @SuppressWarnings("unchecked")
         void buka() {
-            l.tulis("dicatat_oleh", sesi.akun().getUsername());
+            l.tulis("dicatat_oleh", edit ? lama.pemilik() : sesi.akun().getUsername());
             l.tulis("rincian", "Rincian " + nama);
             l.tulis("label_harga", jual ? "Harga jual" : "Harga beli");
-            l.tulis("simpan", "Simpan " + judul);
-            l.tulis("total_teks", "Total " + nama);
+            l.tulis("simpan", edit ? "Simpan Perubahan" : "Simpan " + judul);
+            l.tulis("total_teks", edit ? "Total baru" : "Total " + nama);
             l.tampilkan("grup_info", !jual);
-            tanggal = l.tanggal("tanggal_transaksi", LocalDate.now());
+            tanggal = l.tanggal("tanggal_transaksi", edit ? lama.tanggal() : LocalDate.now());
+            if (edit) {
+                l.tulis("deskripsi", "Koreksi rincian produk. Stok disesuaikan saat perubahan disimpan.");
+                l.tulis("kode_transaksi", lama.kode());
+                l.isian("kode_transaksi").setEditable(false);
+                tanggal.setDisable(true);
+                l.tulis("sebelumnya", "Total sebelumnya: " + rp(lama.total()));
+                l.tulis("info", lama.info());
+                l.isian("info").setEditable(false);
+            }
             ComboBox<Barang> pilihan = l.komponen("produk", ComboBox.class);
             pilihan.getItems().addAll(sesi.data().barang().values().stream().filter(Barang::aktif)
                     .sorted(Comparator.comparing(Barang::nama, String.CASE_INSENSITIVE_ORDER)).toList());
@@ -229,11 +271,11 @@ final class Transaksi {
 
         void simpan() {
             List<Baris> baris = isi.values().stream().map(this::ambil).toList();
-            LocalDate hari = tanggal.getValue();
-            Nota n = new Nota(jual, l.baca("kode_transaksi"), hari, sesi.akun().getUsername(),
-                    jual ? "" : l.baca("info"), false, baris);
+            LocalDate hari = edit ? lama.tanggal() : tanggal.getValue();
+            Nota n = new Nota(jual, l.baca("kode_transaksi"), hari, edit ? lama.pemilik() : sesi.akun().getUsername(),
+                    jual ? "" : edit ? lama.info() : l.baca("info"), false, baris);
             sesi.simpan(() -> {
-                sesi.db().simpan(sesi.akun(), null, n);
+                sesi.db().simpan(sesi.akun(), lama, n);
                 return null;
             }, () -> {
                 if (hari.isBefore(awal) || hari.isAfter(akhir)) {
