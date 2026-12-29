@@ -71,8 +71,7 @@ final class Transaksi {
 
         Tabel tabel = new Tabel(l, 920, new int[]{13, 15, 15, 16, 14, 27},
                 "Kode", "Tanggal", jual ? "Jenis produk" : "Keterangan", ">Total", "Status", "Tindakan");
-        l.tampilkan("catat", !jual);
-        if (!jual) l.klik("catat", () -> { halaman = tabel.halaman(); form(); });
+        l.klik("catat", () -> { halaman = tabel.halaman(); form(); });
         tabel.isi(data, halaman, n -> {
             String info = jual ? n.rincian().size() + " jenis" : n.info().isBlank() ? "—" : n.info();
             HBox opsi = tindakan(aksi("Detail", () -> { halaman = tabel.halaman(); detail(n); }));

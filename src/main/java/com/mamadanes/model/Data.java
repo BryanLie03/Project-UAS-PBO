@@ -131,17 +131,31 @@ public final class Data {
             if (Double.compare(b.harga, berlaku) != 0)
                 throw new IllegalStateException("Harga produk berubah. Buka ulang formulir.");
         }
-        if (n.jual) throw new IllegalArgumentException("Khusus pembelian produk.");
-        Pembelian beli = new Pembelian(n.kode, n.tanggal, n.info, akun);
-        if (lama == null) {
-            for (Baris b : n.rincian) beli.tambahDetail(new DetailPembelian(beli, p.get(b.kode), b.jumlah));
-            stok.catatPembelian(beli);
+        if (n.jual) {
+            LayananPenjualan kasir = new LayananPenjualan(stok);
+            Penjualan jual = new Penjualan(n.kode, n.tanggal, akun);
+            if (lama == null) {
+                for (Baris b : n.rincian) jual.tambahDetail(new DetailPenjualan(jual, p.get(b.kode), b.jumlah));
+                kasir.simpanPenjualan(jual);
+            } else {
+                jual.pulihkan(lama.rincian.stream().map(b -> new DetailPenjualan(jual, p.get(b.kode), b.jumlah, b.harga)).toList());
+                kasir.muat(jual);
+                if (n.batal) kasir.batalkanPenjualan(jual);
+                else kasir.koreksiPenjualan(jual, n.rincian.stream()
+                    .map(b -> new DetailPenjualan(jual, p.get(b.kode), b.jumlah, b.harga)).toList());
+            }
         } else {
-            beli.pulihkan(lama.rincian.stream().map(b -> new DetailPembelian(beli, p.get(b.kode), b.jumlah, b.harga)).toList());
-            stok.muat(beli);
-            if (n.batal) stok.hapusPembelian(beli);
-            else stok.ubahPembelian(beli, n.rincian.stream()
-                .map(b -> new DetailPembelian(beli, p.get(b.kode), b.jumlah, b.harga)).toList());
+            Pembelian beli = new Pembelian(n.kode, n.tanggal, n.info, akun);
+            if (lama == null) {
+                for (Baris b : n.rincian) beli.tambahDetail(new DetailPembelian(beli, p.get(b.kode), b.jumlah));
+                stok.catatPembelian(beli);
+            } else {
+                beli.pulihkan(lama.rincian.stream().map(b -> new DetailPembelian(beli, p.get(b.kode), b.jumlah, b.harga)).toList());
+                stok.muat(beli);
+                if (n.batal) stok.hapusPembelian(beli);
+                else stok.ubahPembelian(beli, n.rincian.stream()
+                    .map(b -> new DetailPembelian(beli, p.get(b.kode), b.jumlah, b.harga)).toList());
+            }
         }
         return p;
     }

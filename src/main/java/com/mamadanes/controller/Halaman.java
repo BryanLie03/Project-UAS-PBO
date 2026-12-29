@@ -83,6 +83,7 @@ public final class Halaman {
             stok.getChildren().add(baris(new int[]{60, 40}, "baris",
                     identitas(b.nama(), "Stok saat ini  " + b.stok() + " " + b.satuan()), status(b.kondisi())));
         }
+        l.klik("tombol_catat_penjualan", () -> penjualan.form());
         l.klik("tombol_catat_pembelian", () -> pembelian.form());
         l.klik("tombol_tambah_produk", () -> formProduk(null, 0));
         l.klik("tombol_lihat_semua", penjualan::semua);
