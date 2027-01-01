@@ -8,55 +8,72 @@ public class Produk {
     private String satuan;
     private double hargaBeli;
     private double hargaJual;
-    private int stok;
-    private int batasBawahStok;
+    private BigDecimal stok;
+    private BigDecimal batasBawahStok;
+    private int isiPaket;
+    private double hargaPaket;
     private boolean aktif;
     private boolean dihapus;
     private boolean punyaRiwayat;
 
     public Produk(String kode, String nama, String satuan, double hargaBeli,
-                  double hargaJual, int stok, int batasBawahStok) {
-        if (kode == null || kode.isBlank() || stok < 0) {
-            throw new IllegalArgumentException("Kode atau stok awal tidak valid");
-        }
-        this.kode = kode.trim();
-        this.stok = stok;
+                  double hargaJual, BigDecimal stok, BigDecimal batasBawahStok) {
+        this.kode = Data.wajib(kode,50);
         this.aktif = true;
-        ubahData(nama, satuan);
-        ubahHarga(hargaBeli, hargaJual);
+        ubahData(nama,satuan);
+        this.stok = Data.kuantitas(stok,satuan,true);
+        ubahHarga(hargaBeli,hargaJual);
         ubahBatasBawahStok(batasBawahStok);
     }
 
     public void simpan() {
         pastikanTidakDihapus();
-        if (kode.isBlank() || nama.isBlank() || satuan.isBlank() || stok < 0
-                || batasBawahStok < 0 || !hargaValid(hargaBeli) || !hargaValid(hargaJual)) {
-            throw new IllegalStateException("Data produk tidak valid");
-        }
+        Data.kuantitas(stok,satuan,true);
+        Data.kuantitas(batasBawahStok,satuan,true);
+        if (!hargaValid(hargaBeli) || !hargaValid(hargaJual)) throw new IllegalStateException("Data produk tidak valid");
+        validasiPaket(isiPaket,hargaPaket);
     }
 
     public void ubahData(String nama, String satuan) {
         pastikanTidakDihapus();
-        if (nama == null || nama.isBlank() || satuan == null || satuan.isBlank()) {
-            throw new IllegalArgumentException("Nama dan satuan wajib diisi");
-        }
-        this.nama = nama.trim();
-        this.satuan = satuan.trim();
+        nama = Data.wajib(nama,150);
+        satuan = Data.wajib(satuan,50);
+        if (punyaRiwayat && !satuan.equals(this.satuan)) throw new IllegalArgumentException("Satuan tidak dapat diubah setelah ada riwayat.");
+        if (stok != null) Data.kuantitas(stok,satuan,true);
+        if (batasBawahStok != null) Data.kuantitas(batasBawahStok,satuan,true);
+        this.nama = nama;
+        this.satuan = satuan;
     }
 
     public void ubahHarga(double beli, double jual) {
         pastikanTidakDihapus();
-        if (!hargaValid(beli) || !hargaValid(jual)) {
-            throw new IllegalArgumentException("Harga harus lebih dari 0 dan valid");
-        }
+        if (!hargaValid(beli) || !hargaValid(jual)) throw new IllegalArgumentException("Harga harus lebih dari 0 dan valid");
         hargaBeli = beli;
         hargaJual = jual;
     }
 
-    public void ubahBatasBawahStok(int batas) {
+    public void aturPaket(int isi, double harga) {
         pastikanTidakDihapus();
-        if (batas < 0) throw new IllegalArgumentException("Batas stok tidak boleh negatif");
-        batasBawahStok = batas;
+        validasiPaket(isi,harga);
+        isiPaket = isi;
+        hargaPaket = harga;
+    }
+
+    static void validasiPaket(int isi, double harga) {
+        if (isi == 0 && harga == 0) return;
+        if (isi < 2 || !hargaValid(harga))
+            throw new IllegalArgumentException("Isi paket harus minimal 2 dan harga paket harus positif.");
+    }
+
+    public double hargaJualUntuk(int isi) {
+        if (isi == 1) return hargaJual;
+        if (isi > 1 && isi == isiPaket) return hargaPaket;
+        throw new IllegalArgumentException("Pilihan paket tidak tersedia.");
+    }
+
+    public void ubahBatasBawahStok(BigDecimal batas) {
+        pastikanTidakDihapus();
+        batasBawahStok = Data.kuantitas(batas,satuan,true);
     }
 
     public void nonaktifkan() { pastikanTidakDihapus(); aktif = false; }
@@ -68,30 +85,34 @@ public class Produk {
         aktif = false;
     }
 
-    public boolean isStokCukup(int jumlah) { return !dihapus && jumlah > 0 && stok >= jumlah; }
-
-    public void tambahStok(int jumlah) {
-        pastikanTidakDihapus();
-        if (jumlah <= 0) throw new IllegalArgumentException("Jumlah harus lebih dari 0");
-        stok = Math.addExact(stok, jumlah);
+    public boolean isStokCukup(BigDecimal jumlah) {
+        return !dihapus && jumlah.signum() > 0 && stok.compareTo(jumlah) >= 0;
     }
 
-    public void kurangiStok(int jumlah) {
+    public void tambahStok(BigDecimal jumlah) {
         pastikanTidakDihapus();
-        if (!isStokCukup(jumlah)) throw new IllegalArgumentException("Jumlah tidak valid atau stok tidak cukup: " + nama);
-        stok -= jumlah;
+        stok = Data.kuantitas(stok.add(Data.kuantitas(jumlah,satuan,false)),satuan,true);
     }
 
-    public boolean isHampirHabis() { return stok > 0 && stok <= batasBawahStok; }
-    public boolean isStokHabis() { return stok == 0; }
+    public void kurangiStok(BigDecimal jumlah) {
+        pastikanTidakDihapus();
+        Data.kuantitas(jumlah,satuan,false);
+        if (!isStokCukup(jumlah)) throw new IllegalArgumentException("Stok tidak cukup: " + nama);
+        stok = Data.kuantitas(stok.subtract(jumlah),satuan,true);
+    }
+
+    public boolean isHampirHabis() { return stok.signum() > 0 && stok.compareTo(batasBawahStok) <= 0; }
+    public boolean isStokHabis() { return stok.signum() == 0; }
     public void tandaiPunyaRiwayat() { pastikanTidakDihapus(); punyaRiwayat = true; }
     public String getKode() { return kode; }
     public String getNama() { return nama; }
     public String getSatuan() { return satuan; }
     public double getHargaBeli() { return hargaBeli; }
     public double getHargaJual() { return hargaJual; }
-    public int getStok() { return stok; }
-    public int getBatasBawahStok() { return batasBawahStok; }
+    public BigDecimal getStok() { return stok; }
+    public BigDecimal getBatasBawahStok() { return batasBawahStok; }
+    public int getIsiPaket() { return isiPaket; }
+    public double getHargaPaket() { return hargaPaket; }
     public boolean isAktif() { return aktif && !dihapus; }
     public boolean isDihapus() { return dihapus; }
     public boolean isPunyaRiwayat() { return punyaRiwayat; }

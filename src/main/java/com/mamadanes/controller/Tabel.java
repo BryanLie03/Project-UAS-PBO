@@ -16,8 +16,12 @@ public final class Tabel {
     private int halaman;
 
     public Tabel(Layar layar, int lebarMinimum, int[] persen, String... judul) {
-        this.wadah = layar.panel("tabel");
-        this.navigasi = layar.komponen("pager", HBox.class);
+        this(layar,"tabel","pager",lebarMinimum,persen,judul);
+    }
+
+    public Tabel(Layar layar, String idTabel, String idPager, int lebarMinimum, int[] persen, String... judul) {
+        this.wadah = layar.panel(idTabel);
+        this.navigasi = layar.komponen(idPager, HBox.class);
         this.lebar = persen;
         this.judul = judul;
         wadah.setMinWidth(lebarMinimum);
@@ -48,6 +52,22 @@ public final class Tabel {
             wadah.getChildren().add(baris(lebar, "baris", buatSel.apply(item)));
         }
 
+        navigasi(data,buatSel,awal,akhir,terakhir,false);
+    }
+
+    public <T> void isiKartu(List<T> data,int tujuan,Function<T,Node[]> buatSel) {
+        int jumlah=data.size();
+        int terakhir=halamanUntuk(jumlah-1);
+        halaman=Math.max(0,Math.min(tujuan,terakhir));
+        int awal=halaman*BATAS,akhir=Math.min(awal+BATAS,jumlah);
+        wadah.getChildren().clear();
+        if(jumlah==0)wadah.getChildren().add(kosong("Belum ada produk. Tambahkan dari daftar produk."));
+        for(T item:data.subList(awal,akhir))wadah.getChildren().addAll(buatSel.apply(item));
+        navigasi(data,buatSel,awal,akhir,terakhir,true);
+    }
+
+    private <T> void navigasi(List<T> data,Function<T,Node[]> buatSel,int awal,int akhir,int terakhir,boolean kartu) {
+        int jumlah=data.size();
         navigasi.getChildren().clear();
         navigasi.setVisible(jumlah > BATAS);
         navigasi.setManaged(jumlah > BATAS);
@@ -55,8 +75,10 @@ public final class Tabel {
 
         Label info = teks((awal + 1) + "–" + akhir + " dari " + jumlah + " data");
         HBox.setHgrow(info, Priority.ALWAYS);
-        Button mundur = aksi("‹  Sebelumnya", () -> isi(data, halaman - 1, buatSel));
-        Button maju = aksi("Berikutnya  ›", () -> isi(data, halaman + 1, buatSel));
+        Button mundur = aksi("‹", () -> {if(kartu)isiKartu(data,halaman-1,buatSel);else isi(data,halaman-1,buatSel);});
+        mundur.setAccessibleText("Halaman sebelumnya");
+        Button maju = aksi("›", () -> {if(kartu)isiKartu(data,halaman+1,buatSel);else isi(data,halaman+1,buatSel);});
+        maju.setAccessibleText("Halaman berikutnya");
         mundur.setDisable(halaman == 0);
         maju.setDisable(halaman == terakhir);
         Label nomor = new Label((halaman + 1) + " / " + (terakhir + 1));

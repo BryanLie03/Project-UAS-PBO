@@ -62,9 +62,9 @@
                 <ColumnConstraints percentWidth="33.333333333333336"/>
                 <ColumnConstraints percentWidth="33.333333333333336"/>
             </columnConstraints>
-            <Button fx:id="tombol_catat_penjualan" text="Catat Penjualan" styleClass="utama" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
+            <Button fx:id="tombol_catat_penjualan" text="Catat Penjualan" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
                 <graphic>
-                    <SVGPath content="M7 21C7 21.5523 7.4477 22 8 22C8.5523 22 9 21.5523 9 21C9 20.4477 8.5523 20 8 20C7.4477 20 7 20.4477 7 21ZM18 21C18 21.5523 18.4477 22 19 22C19.5523 22 20 21.5523 20 21C20 20.4477 19.5523 20 19 20C18.4477 20 18 20.4477 18 21ZM2.05 2.05H4.05L6.71 14.47C6.9113 15.4083 7.7506 16.0713 8.71 16.05H18.49C19.4277 16.0485 20.2384 15.3957 20.44 14.48L22.09 7.05H5.12" fill="TRANSPARENT" stroke="#FFFFFF" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
+                    <SVGPath content="M7 21C7 21.5523 7.4477 22 8 22C8.5523 22 9 21.5523 9 21C9 20.4477 8.5523 20 8 20C7.4477 20 7 20.4477 7 21ZM18 21C18 21.5523 18.4477 22 19 22C19.5523 22 20 21.5523 20 21C20 20.4477 19.5523 20 19 20C18.4477 20 18 20.4477 18 21ZM2.05 2.05H4.05L6.71 14.47C6.9113 15.4083 7.7506 16.0713 8.71 16.05H18.49C19.4277 16.0485 20.2384 15.3957 20.44 14.48L22.09 7.05H5.12" fill="TRANSPARENT" stroke="#195843" strokeLineCap="ROUND" strokeLineJoin="ROUND" strokeWidth="1.8"/>
                 </graphic>
             </Button>
             <Button fx:id="tombol_catat_pembelian" text="Catat Pembelian" maxWidth="Infinity" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">

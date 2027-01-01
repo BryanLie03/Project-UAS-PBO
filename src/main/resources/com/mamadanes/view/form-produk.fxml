@@ -24,8 +24,8 @@
                 <ColumnConstraints percentWidth="50.0"/>
             </columnConstraints>
             <VBox spacing="6" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
-                <Label text="Kode produk *" styleClass="kolom"/>
-                <TextField fx:id="kode_produk" promptText="Contoh PR001" maxWidth="Infinity" minWidth="0"/>
+                <Label text="Kode produk" styleClass="kolom"/>
+                <TextField fx:id="kode_produk" promptText="Dibuat otomatis saat disimpan" editable="false" maxWidth="Infinity" minWidth="0"/>
             </VBox>
             <VBox spacing="6" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.hgrow="ALWAYS">
                 <Label text="Nama produk *" styleClass="kolom"/>
@@ -41,11 +41,11 @@
             </VBox>
             <VBox spacing="6" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS">
                 <Label text="Harga beli (Rp) *" styleClass="kolom"/>
-                <TextField fx:id="harga_beli_rp" promptText="Contoh 13000" maxWidth="Infinity" minWidth="0"/>
+                <TextField fx:id="harga_beli_rp" promptText="Contoh 13.000" maxWidth="Infinity" minWidth="0"/>
             </VBox>
             <VBox spacing="6" minWidth="0" GridPane.columnIndex="1" GridPane.rowIndex="2" GridPane.hgrow="ALWAYS">
                 <Label text="Harga jual (Rp) *" styleClass="kolom"/>
-                <TextField fx:id="harga_jual_rp" promptText="Contoh 15000" maxWidth="Infinity" minWidth="0"/>
+                <TextField fx:id="harga_jual_rp" promptText="Contoh 15.000" maxWidth="Infinity" minWidth="0"/>
             </VBox>
             <VBox spacing="6" minWidth="0" GridPane.columnIndex="0" GridPane.rowIndex="3" GridPane.hgrow="ALWAYS">
                 <Label text="Batas bawah stok *" styleClass="kolom"/>
@@ -56,7 +56,22 @@
                 <TextField fx:id="status_produk" promptText="Aktif" maxWidth="Infinity" minWidth="0" editable="false" focusTraversable="false"/>
             </VBox>
         </GridPane>
-        <Label fx:id="petunjuk" text="Isi harga lebih dari nol. Stok awal dan batas bawah berupa bilangan bulat minimal 0." styleClass="catatan" wrapText="true"/>
+        <CheckBox fx:id="aktif_paket" text="Aktifkan pilihan harga jual paket"/>
+        <GridPane fx:id="grup_paket" minWidth="0" hgap="16" vgap="10" managed="false" visible="false">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50.0"/>
+                <ColumnConstraints percentWidth="50.0"/>
+            </columnConstraints>
+            <VBox spacing="6" minWidth="0">
+                <Label text="Isi per paket *" styleClass="kolom"/>
+                <TextField fx:id="isi_paket" promptText="Contoh 3" minWidth="0" maxWidth="Infinity"/>
+            </VBox>
+            <VBox spacing="6" minWidth="0" GridPane.columnIndex="1">
+                <Label text="Harga jual paket (Rp) *" styleClass="kolom"/>
+                <TextField fx:id="harga_paket" promptText="Contoh 2.000" minWidth="0" maxWidth="Infinity"/>
+            </VBox>
+        </GridPane>
+        <Label fx:id="petunjuk" text="Harga harus positif. Kg dan liter dapat menggunakan pecahan hingga 3 desimal. Paket memakai stok bersama." styleClass="catatan" wrapText="true"/>
     </VBox>
     <HBox alignment="CENTER_LEFT" spacing="12">
         <Region HBox.hgrow="ALWAYS"/>

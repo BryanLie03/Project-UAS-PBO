@@ -30,7 +30,7 @@ public class Penjualan {
         if (detail.getPenjualan() != this) throw new IllegalArgumentException("Detail milik transaksi lain");
         if (!detail.getProduk().isAktif()) throw new IllegalArgumentException("Produk tidak aktif");
         for (DetailPenjualan d : daftarDetail) {
-            if (d.getProduk().getKode().equalsIgnoreCase(detail.getProduk().getKode())) {
+            if (d.getProduk().getKode().equalsIgnoreCase(detail.getProduk().getKode()) && d.getIsiPaket()==detail.getIsiPaket()) {
                 throw new IllegalArgumentException("Produk sudah ada, ubah jumlah pada baris tersebut");
             }
         }
@@ -42,7 +42,7 @@ public class Penjualan {
         daftarDetail.remove(cariDetail(detail));
     }
 
-    public void ubahJumlahDetail(DetailPenjualan detail, int jumlah) {
+    public void ubahJumlahDetail(DetailPenjualan detail, BigDecimal jumlah) {
         pastikanDraft();
         cariDetail(detail).ubahJumlah(jumlah);
     }
@@ -100,7 +100,7 @@ public class Penjualan {
     private DetailPenjualan cariDetail(DetailPenjualan detail) {
         Objects.requireNonNull(detail);
         if (detail.getPenjualan() != this) throw new IllegalArgumentException("Detail milik transaksi lain");
-        return daftarDetail.stream().filter(d -> d.getProduk() == detail.getProduk())
+        return daftarDetail.stream().filter(d -> d.getProduk() == detail.getProduk() && d.getIsiPaket()==detail.getIsiPaket())
                 .findFirst().orElseThrow(() -> new IllegalArgumentException("Detail tidak ditemukan"));
     }
 }

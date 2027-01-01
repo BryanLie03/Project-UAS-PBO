@@ -1,7 +1,11 @@
 package com.mamadanes.controller;
 
 import com.mamadanes.database.TokoDAO.Aksi;
+import com.mamadanes.model.Data;
 import com.mamadanes.model.Data.*;
+import java.math.BigDecimal;
+import java.util.concurrent.atomic.AtomicReference;
+import javafx.scene.control.CheckBox;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -25,7 +29,7 @@ public final class Halaman {
     Layar buka(String nama, String menu, String judul) {
         Layar l = new Layar(nama);
         l.tulis("pengguna", sesi.akun().getUsername());
-        l.tulis("hari", LocalDate.now().format(PANJANG));
+        l.tulis("hari", Data.hariIni().format(PANJANG));
         l.tulis("jalur", judul);
         l.tombol("menu_" + menu).getStyleClass().add("aktif");
         l.klik("menu_dashboard", () -> sesi.muat(this::dashboard, false));
@@ -50,7 +54,7 @@ public final class Halaman {
     public void dashboard() {
         Layar l = buka("dashboard", "dashboard", "Dashboard");
         Isi data = sesi.data();
-        LocalDate kini = LocalDate.now();
+        LocalDate kini = Data.hariIni();
         for (boolean jual : new boolean[]{true, false}) {
             int i = jual ? 1 : 2;
             List<Nota> hariIni = data.periode(jual, kini, kini);
@@ -59,9 +63,9 @@ public final class Halaman {
             l.tulis("catatan" + i, jumlah + (jual ? " transaksi berhasil" : " transaksi tercatat"));
         }
         var barang = data.barang().values();
-        var perhatian = barang.stream().filter(b -> b.aktif() && b.stok() <= b.batas())
-                .sorted(Comparator.comparingInt(Barang::stok)).toList();
-        long habis = perhatian.stream().filter(b -> b.stok() == 0).count();
+        var perhatian = barang.stream().filter(b -> b.aktif() && b.stok().compareTo(b.batas()) <= 0)
+                .sorted(Comparator.comparing(Barang::stok)).toList();
+        long habis = perhatian.stream().filter(b -> b.stok().signum() == 0).count();
         l.tulis("angka3", barang.stream().filter(Barang::aktif).count());
         l.tulis("catatan3", "Dari " + barang.size() + " produk terdaftar");
         l.tulis("angka4", perhatian.size());
@@ -81,7 +85,7 @@ public final class Halaman {
         if (perhatian.isEmpty()) stok.getChildren().add(kosong("Tidak ada produk yang perlu diisi."));
         for (Barang b : perhatian.stream().limit(2).toList()) {
             stok.getChildren().add(baris(new int[]{60, 40}, "baris",
-                    identitas(b.nama(), "Stok saat ini  " + b.stok() + " " + b.satuan()), status(b.kondisi())));
+                    identitas(b.nama(), "Stok saat ini  " + jumlah(b.stok()) + " " + b.satuan()), status(b.kondisi())));
         }
         l.klik("tombol_catat_penjualan", () -> penjualan.form(null));
         l.klik("tombol_catat_pembelian", () -> pembelian.form(null));
@@ -109,7 +113,7 @@ public final class Halaman {
             Tabel tabel = new Tabel(l, 860, new int[]{25, 11, 15, 15, 16, 18},
                     "Produk / kode", "Satuan", ">Stok saat ini", ">Batas bawah", "Status produk", "Kondisi stok");
             tabel.isi(data, halaman, b -> new Node[]{identitas(b.nama(), b.kode()), teks(b.satuan()),
-                    angka("" + b.stok()), angka("" + b.batas()),
+                    angka(jumlah(b.stok())), angka(jumlah(b.batas())),
                     status(b.aktif() ? "Aktif" : "Nonaktif"), status(b.kondisi())});
         } else {
             l.tulis("angka1", jumlah);
@@ -123,16 +127,21 @@ public final class Halaman {
                 if (b.aktif()) opsi.getChildren().add(aksi("Nonaktifkan", () -> ubahStatus(tabel, b, false)));
                 if (!b.riwayat()) opsi.getChildren().add(aksi("Hapus", () -> ubahStatus(tabel, b, true)));
                 return new Node[]{identitas(b.nama(), b.kode()), teks(b.satuan()),
-                        angka(rp(b.beli())), angka(rp(b.jual())), angka("" + b.stok()),
+                        angka(rp(b.beli())), hargaJual(b), angka(jumlah(b.stok())),
                         status(b.aktif() ? "Aktif" : "Nonaktif"), opsi};
             });
         }
         sesi.tampil(l);
     }
 
+    private Node hargaJual(Barang b) {
+        if(!b.adaPaket())return angka(rp(b.jual()));
+        return identitas(rp(b.jual()),b.isiPaket()+" / "+rp(b.hargaPaket()));
+    }
+
     private void ubahStatus(Tabel tabel, Barang b, boolean hapus) {
         sesi.konfirmasi(hapus ? "hapus-produk" : "nonaktif-produk", b.nama() + " · " + b.kode(),
-                hapus ? "Belum memiliki riwayat transaksi." : "Stok saat ini " + b.stok() + " " + b.satuan(),
+                hapus ? "Belum memiliki riwayat transaksi." : "Stok saat ini " + jumlah(b.stok()) + " " + b.satuan(),
                 () -> sesi.simpan(() -> {
                     sesi.db().produk(sesi.akun(), hapus ? Aksi.HAPUS : Aksi.NONAKTIF, b, null);
                     return null;
@@ -143,36 +152,55 @@ public final class Halaman {
         boolean baru = b == null;
         String judul = baru ? "Tambah Produk" : "Edit Produk";
         Layar l = buka("form-produk", "data_produk", "Data Produk   ›   " + judul);
-        l.tulis("stok_awal", baru ? 0 : b.stok());
-        l.tulis("batas_bawah_stok", baru ? 0 : b.batas());
+        l.tulis("stok_awal", baru ? "0" : jumlah(b.stok()));
+        l.tulis("batas_bawah_stok", baru ? "0" : jumlah(b.batas()));
         l.tulis("status_produk", baru ? "Aktif secara otomatis" : b.aktif() ? "Aktif" : "Nonaktif");
+        l.tulis("kode_produk", baru ? "Otomatis saat disimpan" : b.kode());
+        CheckBox paket = l.komponen("aktif_paket",CheckBox.class);
+        paket.setSelected(!baru && b.adaPaket());
+        l.tampilkan("grup_paket",paket.isSelected());
+        paket.selectedProperty().addListener((o,a,n)->l.tampilkan("grup_paket",n));
         if (!baru) {
             l.tulis("judul", judul);
             l.tulis("deskripsi", "Perbarui informasi produk yang terdaftar.");
-            l.tulis("kode_produk", b.kode());
             l.tulis("nama_produk", b.nama());
             l.tulis("satuan", b.satuan());
             l.tulis("harga_beli_rp", angka(b.beli()));
             l.tulis("harga_jual_rp", angka(b.jual()));
+            if(b.adaPaket()){
+                l.tulis("isi_paket",b.isiPaket());
+                l.tulis("harga_paket",angka(b.hargaPaket()));
+            }
             l.tulis("label_stok", "Stok saat ini");
-            l.tulis("petunjuk", "Stok produk yang sudah terdaftar berubah melalui transaksi.");
+            l.tulis("petunjuk", b.riwayat()
+                    ? "Stok, satuan dan harga beli mengikuti riwayat transaksi. Harga jual dan paket dapat disesuaikan."
+                    : "Stok produk yang sudah terdaftar berubah melalui transaksi.");
             l.tulis("simpan", "Simpan Perubahan");
-            l.isian("kode_produk").setEditable(false);
             l.isian("stok_awal").setEditable(false);
+            if(b.riwayat()){
+                l.isian("harga_beli_rp").setEditable(false);
+                l.isian("satuan").setEditable(false);
+            }
         }
-        Runnable kembali = () -> daftar(false, halaman);
-        l.klik("tombol_kembali", kembali);
-        l.klik("tombol_batal", kembali);
-        l.klik("simpan", () -> coba(() -> {
-            Barang p = new Barang(l.baca("kode_produk"), l.baca("nama_produk"), l.baca("satuan"),
-                    harga(l.baca("harga_beli_rp")), harga(l.baca("harga_jual_rp")), bulat(l.baca("stok_awal")),
-                    bulat(l.baca("batas_bawah_stok")), baru || b.aktif(), !baru && b.riwayat());
-            sesi.simpan(() -> {
-                sesi.db().produk(sesi.akun(), baru ? Aksi.TAMBAH : Aksi.EDIT, b, p);
+        for(String id:List.of("harga_beli_rp","harga_jual_rp","harga_paket")) Isian.rupiah(l.isian(id));
+        for(String id:List.of("stok_awal","batas_bawah_stok")) Isian.jumlah(l.isian(id));
+        Runnable kembali=()->daftar(false,halaman);
+        l.klik("tombol_kembali",kembali);
+        l.klik("tombol_batal",kembali);
+        l.klik("simpan",()->coba(()->{
+            String satuan=l.baca("satuan");
+            Barang p=new Barang(baru?Data.OTOMATIS:b.kode(),l.baca("nama_produk"),satuan,
+                    harga(l.baca("harga_beli_rp")),harga(l.baca("harga_jual_rp")),
+                    kuantitas(l.baca("stok_awal"),satuan,true),kuantitas(l.baca("batas_bawah_stok"),satuan,true),
+                    baru||b.aktif(),!baru&&b.riwayat(),paket.isSelected()?bulat(l.baca("isi_paket")):0,
+                    paket.isSelected()?harga(l.baca("harga_paket")):BigDecimal.ZERO);
+            AtomicReference<Barang> hasil=new AtomicReference<>();
+            sesi.simpan(()->{
+                hasil.set(sesi.db().produk(sesi.akun(),baru?Aksi.TAMBAH:Aksi.EDIT,b,p));
                 return null;
-            }, () -> {
-                var kode = new ArrayList<>(sesi.data().barang().keySet());
-                daftar(false, halamanUntuk(kode.indexOf(p.kode())));
+            },()->{
+                var kode=new ArrayList<>(sesi.data().barang().keySet());
+                daftar(false,halamanUntuk(kode.indexOf(hasil.get().kode())));
             });
         }));
         sesi.tampil(l);

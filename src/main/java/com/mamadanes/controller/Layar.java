@@ -31,7 +31,7 @@ public final class Layar {
             root.heightProperty().addListener((p, lama, baru) ->
                     panel("sidebar").setSpacing(baru.doubleValue() < 640 ? 3 : 10));
             aturMenu(1366);
-            for (String id : List.of("statistik", "ringkasan", "cepat", "periode", "pilihan", "bidang")) {
+            for (String id : List.of("statistik", "ringkasan", "cepat", "periode", "pilihan", "bidang", "panel_transaksi")) {
                 if (komponen.containsKey(id)) aturKisi(id);
             }
         }
@@ -69,7 +69,8 @@ public final class Layar {
         grid.widthProperty().addListener((p, lama, baru) -> {
             double lebar = baru.doubleValue();
             int kolom = normal;
-            if (id.equals("ringkasan")) kolom = lebar < 830 ? 1 : 2;
+            if (id.equals("panel_transaksi")) kolom = lebar < 1040 ? 1 : 2;
+            else if (id.equals("ringkasan")) kolom = lebar < 830 ? 1 : 2;
             else if (normal == 4 && lebar < 880) kolom = 2;
             else if (normal == 3 && lebar < 685) kolom = 1;
             if (lebar < 540) kolom = 1;

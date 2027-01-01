@@ -23,6 +23,13 @@ public class Pengguna {
                 + Base64.getEncoder().encodeToString(hash(password, salt));
     }
 
+    public static void validasiSandiBaru(String sandi) {
+        if (sandi == null || sandi.length() < 8 || sandi.length() > 256
+                || sandi.codePoints().noneMatch(Character::isLetter)
+                || sandi.codePoints().noneMatch(Character::isDigit))
+            throw new IllegalArgumentException("Kata sandi minimal 8 karakter, mengandung huruf dan angka, maksimal 256 karakter.");
+    }
+
     private Pengguna() { }
 
     public static Pengguna dariBasisData(String nama, String tersimpan) {

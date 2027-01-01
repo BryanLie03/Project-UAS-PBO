@@ -24,7 +24,8 @@ public class LayananPenjualan {
         if (penjualan == null || penjualan.getDaftarDetail().isEmpty()) return false;
         try {
             List<DetailPenjualan> detail = penjualan.getDaftarDetail();
-            for (DetailPenjualan d : detail) if (!d.getProduk().isAktif()) return false;
+            for (DetailPenjualan d : detail)
+                if (!d.getProduk().isAktif() || Double.compare(d.getHargaSatuan(),d.getProduk().hargaJualUntuk(d.getIsiPaket()))!=0) return false;
             layananPersediaan.validasiPerubahan(perubahanPenjualan(detail, -1));
             return true;
         } catch (IllegalArgumentException | ArithmeticException e) {
@@ -36,7 +37,7 @@ public class LayananPenjualan {
 
     public void simpanPenjualan(Penjualan penjualan) {
         LayananPersediaan.pastikanLogin(penjualan.getDibuatOleh());
-        if (penjualan.isDibatalkan() || penjualan.isDisimpan()
+        if (!penjualan.getTanggal().equals(Data.hariIni()) || penjualan.isDibatalkan() || penjualan.isDisimpan()
                 || daftarPenjualan.stream().anyMatch(p -> p.getKode().equalsIgnoreCase(penjualan.getKode()))) {
             throw new IllegalStateException("Penjualan sudah disimpan, dibatalkan, atau kode sudah digunakan");
         }
@@ -53,27 +54,29 @@ public class LayananPenjualan {
         pastikanPenjualan(penjualan);
         if (usulan == null || usulan.isEmpty()) throw new IllegalArgumentException("Minimal satu produk");
         List<DetailPenjualan> lama = penjualan.getDaftarDetail();
-        Map<Produk, DetailPenjualan> detailLama = new HashMap<>();
-        for (DetailPenjualan d : lama) detailLama.put(d.getProduk(), d);
+        Map<Data.KunciBaris, DetailPenjualan> detailLama = new HashMap<>();
+        for (DetailPenjualan d : lama)
+            detailLama.put(new Data.KunciBaris(d.getProduk().getKode(),d.getIsiPaket()),d);
         List<DetailPenjualan> baru = new ArrayList<>();
-        Set<Produk> unik = new HashSet<>();
+        Set<Data.KunciBaris> unik = new HashSet<>();
         for (DetailPenjualan d : usulan) {
             if (d == null || d.getPenjualan() != penjualan) {
                 throw new IllegalArgumentException("Detail usulan milik transaksi lain atau tidak valid");
             }
             Produk produk = d.getProduk();
             layananPersediaan.pastikanProduk(produk);
-            if (!unik.add(produk)) throw new IllegalArgumentException("Produk duplikat dalam usulan");
-            DetailPenjualan sebelumnya = detailLama.get(produk);
-            if (!produk.isAktif() && (sebelumnya == null || d.getJumlah() > sebelumnya.getJumlah())) {
+            Data.KunciBaris kunci = new Data.KunciBaris(produk.getKode(),d.getIsiPaket());
+            if (!unik.add(kunci)) throw new IllegalArgumentException("Pilihan produk duplikat dalam usulan");
+            DetailPenjualan sebelumnya = detailLama.get(kunci);
+            if (!produk.isAktif() && (sebelumnya == null || d.getJumlah().compareTo(sebelumnya.getJumlah()) > 0)) {
                 throw new IllegalArgumentException("Produk nonaktif tidak dapat ditambahkan jumlahnya");
             }
-            double harga = sebelumnya == null ? produk.getHargaJual() : sebelumnya.getHargaSatuan();
-            DetailPenjualan salinan = new DetailPenjualan(penjualan, produk, d.getJumlah(), harga);
+            double harga = sebelumnya == null ? produk.hargaJualUntuk(d.getIsiPaket()) : sebelumnya.getHargaSatuan();
+            DetailPenjualan salinan = new DetailPenjualan(penjualan, produk, d.getJumlah(), harga, d.getIsiPaket());
             baru.add(salinan);
         }
-        Map<Produk, Integer> delta = perubahanPenjualan(lama, 1);
-        perubahanPenjualan(baru, -1).forEach((p, n) -> delta.merge(p, n, Math::addExact));
+        Map<Produk, BigDecimal> delta = perubahanPenjualan(lama, 1);
+        perubahanPenjualan(baru, -1).forEach((p, n) -> delta.merge(p, n, BigDecimal::add));
         layananPersediaan.terapkanPerubahan(delta);
         penjualan.gantiDetail(baru);
         for (DetailPenjualan d : baru) d.getProduk().tandaiPunyaRiwayat();
@@ -109,11 +112,11 @@ public class LayananPenjualan {
         }
     }
 
-    private Map<Produk, Integer> perubahanPenjualan(List<DetailPenjualan> detail, int arah) {
-        Map<Produk, Integer> delta = new LinkedHashMap<>();
+    private Map<Produk, BigDecimal> perubahanPenjualan(List<DetailPenjualan> detail, int arah) {
+        Map<Produk, BigDecimal> delta = new LinkedHashMap<>();
         for (DetailPenjualan d : detail) {
             layananPersediaan.pastikanProduk(d.getProduk());
-            delta.merge(d.getProduk(), Math.multiplyExact(arah, d.getJumlah()), Math::addExact);
+            delta.merge(d.getProduk(), d.getJumlahSatuan().multiply(BigDecimal.valueOf(arah)), BigDecimal::add);
         }
         return delta;
     }

@@ -140,3 +140,16 @@
 .kartu-login .mata { -fx-background-color: transparent; -fx-cursor: hand; -fx-padding: 8 14; }
 .kartu-login .mata:hover, .kartu-login .mata:selected { -fx-background-color: #e3f1e8; }
 .kartu-login .utama { -fx-font-size: 18px; -fx-padding: 13; }
+
+.panel-transaksi { -fx-padding: 16; -fx-font-size: 14px; }
+.panel-transaksi .subjudul { -fx-font-size: 20px; }
+.panel-transaksi .nominal { -fx-font-size: 24px; }
+.panel-transaksi .kepala, .panel-transaksi .baris { -fx-padding: 6 4; -fx-hgap: 6; -fx-min-height: 44; }
+.panel-transaksi .kepala .label, .panel-transaksi .kecil { -fx-font-size: 12px; }
+.panel-transaksi .button.aksi { -fx-font-size: 13px; -fx-padding: 5 9; }
+.item-transaksi { -fx-border-color: #d5ded7; -fx-border-radius: 9; -fx-background-radius: 9; -fx-padding: 12; -fx-spacing: 7; }
+.item-transaksi .text-field, .item-transaksi .combo-box { -fx-min-height: 35; -fx-padding: 6 8; }
+.item-transaksi .combo-box { -fx-padding: 0; }
+.stok-pratinjau { -fx-text-fill: #195843; -fx-font-size: 12px; }
+.stok-peringatan { -fx-text-fill: #9b3528; -fx-font-size: 12px; }
+.dialog-harga { -fx-background-color: white; -fx-padding: 12; -fx-spacing: 10; }

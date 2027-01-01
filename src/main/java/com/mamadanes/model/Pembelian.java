@@ -42,7 +42,7 @@ public class Pembelian {
         daftarDetail.remove(cariDetail(detail));
     }
 
-    public void ubahJumlahDetail(DetailPembelian detail, int jumlah) {
+    public void ubahJumlahDetail(DetailPembelian detail, BigDecimal jumlah) {
         pastikanDraft();
         cariDetail(detail).ubahJumlah(jumlah);
     }

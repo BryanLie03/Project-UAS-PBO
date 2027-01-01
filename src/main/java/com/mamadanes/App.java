@@ -191,7 +191,7 @@ public final class App extends Application implements Sesi {
         if (e instanceof SQLException q) {
             isi = switch (q.getErrorCode()) {
                 case 1045, 1044, 1142 -> "Periksa nama, sandi, dan izin akun MySQL di Laragon.";
-                case 1049, 1146, 1054 -> "Periksa database mama_danes dan struktur enam tabel di database/schema.sql.";
+                case 1049, 1146, 1054 -> "Periksa struktur database mama_danes. Database lama memerlukan migrasi_v2.sql.";
                 case 1062 -> "Kode atau akun telah digunakan. Gunakan nilai yang berbeda.";
                 case 1205, 1213 -> "Data sedang digunakan. Muat ulang daftar sebelum mengulang.";
                 default -> "Periksa MySQL Laragon, port, dan koneksi. Periksa riwayat sebelum mengulang. Kode MySQL "+q.getErrorCode() + ".";
@@ -304,7 +304,7 @@ public final class App extends Application implements Sesi {
         d.getDialogPane().getButtonTypes().addAll(buat, ButtonType.CANCEL);
         TextField nama = new TextField();
         PasswordField kata = new PasswordField(), ulang = new PasswordField();
-        VBox isi = new VBox(9, new Label("Nama pengguna"), nama, new Label("Kata sandi pemilik (15–256 karakter)"),
+        VBox isi = new VBox(9, new Label("Nama pengguna"), nama, new Label("Kata sandi pemilik (8–256 karakter, huruf dan angka)"),
             kata, new Label("Ulangi kata sandi"), ulang, new Label("Gunakan sandi tersendiri untuk aplikasi ini."));
         isi.setStyle("-fx-font-family:Inter; -fx-font-size:16px; -fx-padding:12;");
         d.getDialogPane().setContent(isi);
